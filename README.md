@@ -1,4 +1,10 @@
-# Stroik 1.28
+# Stroik 1.29
+
+- W **Ustawieniach** wybierz **Otwórz kalibrator**. Stroik uruchomi `Stroik-Kalibrator.exe` ze swojego folderu. Jeśli pliku brakuje, zaproponuje pobranie.
+- Kalibrator otwarty ze Stroika wczytuje używaną kalibrację kamertonu lub wbudowany preset fabryczny 71 nut. **Zastosuj w Stroiku** przekazuje zmiany do Stroika i zamyka okno Kalibratora. Jeśli chcesz mieć też osobny plik JSON, zapisz go wcześniej przez **Ctrl+S**. **Ctrl+O** otwiera plik kalibracji.
+- Kalibrator 1.0.3 korzysta z wyglądu Stroika. W polu **Motyw wyglądu** wybierz **Jak w Stroiku**, **Jasny** lub **Ciemny**. Wybór motywu zapisuje się przy programie, osobno od pliku kalibracji.
+
+## Stroik 1.28
 
 - Na liście nut Ctrl+góra wybiera oktawę niżej, a Ctrl+dół oktawę wyżej. I lub S wybiera kolejny dźwięk z krzyżykiem, a z Shiftem wraca do poprzedniego.
 - Widok klasyczny podaje krótką nazwę nuty i ma mniej kontrolek. Początkujący nadal mają listę oktaw, opis położenia klawisza oraz przyciski Alt+N i Ctrl+Shift+N. Pole częstotliwości podpowiada, że można wpisać np. 435.

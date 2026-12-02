@@ -38,8 +38,11 @@
     <Compile Include="../Preferences.cs" Link="Preferences.cs" />
     <Compile Include="../PreferencesStore.cs" Link="PreferencesStore.cs" />
     <Compile Include="../PortableData.cs" Link="PortableData.cs" />
+    <Compile Include="../WindowsTheme.cs" Link="WindowsTheme.cs" />
+    <Compile Include="../tools/ForkCalibrator/CalibratorThemeSettings.cs" Link="CalibratorThemeSettings.cs" />
     <Compile Include="../LegacyDataMigration.cs" Link="LegacyDataMigration.cs" />
     <Compile Include="../CalibratorUpdater.cs" Link="CalibratorUpdater.cs" />
+    <Compile Include="../CalibratorSession.cs" Link="CalibratorSession.cs" />
     <Compile Include="../TunerForm.Calibrator.cs" Link="TunerForm.Calibrator.cs" />
     <Compile Include="../TuningFork.cs" Link="TuningFork.cs" />
     <Compile Include="../WindowsAudioStream.cs" Link="WindowsAudioStream.cs" />

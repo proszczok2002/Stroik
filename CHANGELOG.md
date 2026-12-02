@@ -1,5 +1,19 @@
 # Changelog / Historia zmian
 
+## 1.0.29 (Windows)
+
+PL
+
+- Przycisk **Otwórz kalibrator** w Ustawieniach uruchamia Kalibrator z folderu Stroika lub proponuje pobranie brakującego pliku.
+- Kalibrator otwarty ze Stroika wczytuje używaną kalibrację kamertonu lub wbudowany preset fabryczny 71 nut. Przycisk **Zastosuj w Stroiku** przekazuje zmiany do stroika. Przenośne pliki kalibracji JSON można otwierać i zapisywać przez Ctrl+O i Ctrl+S.
+- Kalibrator 1.0.3 korzysta z wyglądu Stroika i udostępnia motywy **Jak w Stroiku**, **Jasny** i **Ciemny**. Wybór zapisuje się przy programie, osobno od kalibracji.
+
+EN
+
+- **Open calibrator** in Settings launches the calibrator from the Stroik folder or offers to download it if it is missing.
+- The calibrator loads the active fork calibration or the built-in factory preset for 71 notes. **Apply in Stroik** sends the changes to the tuner. Ctrl+O and Ctrl+S open and save portable JSON calibration files.
+- Calibrator 1.0.3 shares Stroik's appearance and offers **Match Stroik**, **Light**, and **Dark** themes. The theme preference is stored with the program, separately from calibration files.
+
 ## 1.0.28 (Windows)
 
 PL

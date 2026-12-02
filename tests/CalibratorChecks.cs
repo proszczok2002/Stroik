@@ -64,9 +64,11 @@ internal static class CalibratorChecks
         const System.Reflection.BindingFlags flags = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance;
         var option = (CheckBox)typeof(TunerForm).GetField("_checkCalibratorOnStartup", flags)!.GetValue(form)!;
         var manual = (Button)typeof(TunerForm).GetField("_checkCalibrator", flags)!.GetValue(form)!;
+        var open = (Button)typeof(TunerForm).GetField("_openCalibrator", flags)!.GetValue(form)!;
         var status = (TextBox)typeof(TunerForm).GetField("_calibratorStatus", flags)!.GetValue(form)!;
         if (!option.TabStop || !option.Checked || string.IsNullOrWhiteSpace(option.AccessibleName) || string.IsNullOrWhiteSpace(option.AccessibleDescription) ||
-            !manual.TabStop || string.IsNullOrWhiteSpace(manual.AccessibleName) || !status.TabStop || !status.ReadOnly || string.IsNullOrWhiteSpace(status.AccessibleName))
+            !manual.TabStop || string.IsNullOrWhiteSpace(manual.AccessibleName) || !open.TabStop || string.IsNullOrWhiteSpace(open.AccessibleName) ||
+            !status.TabStop || !status.ReadOnly || string.IsNullOrWhiteSpace(status.AccessibleName))
             throw new Exception("Calibrator settings need accessible keyboard controls and readable status.");
         option.Checked = false;
         if (fixture.Store().Load().CheckCalibratorOnStartup || !manual.Enabled)
@@ -82,7 +84,31 @@ internal static class CalibratorChecks
             !yes.TabStop || yes.Text != "Tak, pobierz kalibrator" || dialog.AcceptButton is not Button { DialogResult: DialogResult.No } ||
             !ReferenceEquals(dialog.AcceptButton, dialog.CancelButton))
             throw new Exception("Calibrator prompt needs readable text, a clear Yes and a safe default No/Esc.");
+        CalibratorThemeChecks.Run();
+        CheckApplyingCalibration(form, fixture);
         Console.WriteLine("Calibrator settings and prompt keyboard controls, labels, status and safe defaults: OK");
+    }
+
+    private static void CheckApplyingCalibration(TunerForm form, PortablePreferencesChecks.Fixture fixture)
+    {
+        const System.Reflection.BindingFlags flags = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance;
+        var apply = typeof(TunerForm).GetMethod("TryApplyCalibratorResult", flags)!;
+        var read = typeof(TunerForm).GetMethod("ReadSettings", flags)!;
+        var before = (Preferences)read.Invoke(form, null)!;
+        var changed = new ForkCalibration { Version = 2, Notes = new() { [69] = new(111, 77, 42) } };
+        if (!(bool)apply.Invoke(form, [before.ForkCalibration, changed])! ||
+            fixture.Store().Load().ForkCalibration?.Notes.GetValueOrDefault(69) != changed.Notes[69])
+            throw new Exception("The linked calibrator result was not written to the active portable profile.");
+        if ((bool)apply.Invoke(form, [before.ForkCalibration, new ForkCalibration()])! ||
+            ((Preferences)read.Invoke(form, null)!).ForkCalibration != changed)
+            throw new Exception("A stale editor result overwrote a newer calibration.");
+        using (var locked = File.Open(Path.Combine(fixture.ProgramDirectory, "Stroik.settings.json"), FileMode.Open, FileAccess.Read, FileShare.Read))
+        {
+            if ((bool)apply.Invoke(form, [changed, new ForkCalibration()])! ||
+                ((Preferences)read.Invoke(form, null)!).ForkCalibration != changed)
+                throw new Exception("An editor result became active even though saving to disk failed.");
+        }
+        typeof(TunerForm).GetMethod("ApplySettings", flags)!.Invoke(form, [before]);
     }
 
     internal static async Task CheckPublicInstallation(string previousExecutable)

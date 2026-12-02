@@ -3,14 +3,35 @@ namespace Stroik;
 internal static class Program
 {
     [STAThread]
-    private static void Main()
+    private static void Main(string[] args)
     {
         ApplicationConfiguration.Initialize();
-        Application.Run(new CalibratorForm());
+        if (args is [CalibratorSession.LaunchArgument, var id, var language, var note])
+        {
+            CalibratorSession session;
+            ForkCalibration calibration;
+            try
+            {
+                session = CalibratorSession.Open(PortableData.ProgramDirectory, id);
+                calibration = session.ReadInput();
+            }
+            catch (Exception error) when (error is IOException or UnauthorizedAccessException or InvalidDataException or System.Text.Json.JsonException)
+            {
+                string text = UiLanguages.Get(language, "Nie udało się odczytać kalibracji przekazanej przez Stroik.",
+                    "Could not read the calibration sent by Stroik.");
+                MessageBox.Show(text, "Stroik", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                Environment.ExitCode = 1;
+                return;
+            }
+            int midi = int.TryParse(note, out int requested) && requested is >= NoteCatalog.LowestMidi and <= NoteCatalog.HighestMidi
+                ? requested : NoteCatalog.DefaultMidi;
+            Application.Run(new CalibratorForm(session, calibration, language, midi));
+        }
+        else Application.Run(new CalibratorForm());
     }
 }
 
-internal sealed class CalibratorForm : Form
+internal sealed partial class CalibratorForm : Form
 {
     private readonly TuningFork _fork = new(calibrator: true);
     private readonly ComboBox _language = new() { DropDownStyle = ComboBoxStyle.DropDownList };
@@ -24,6 +45,8 @@ internal sealed class CalibratorForm : Form
     private string? _path;
     private readonly Label _languageLabel = new(), _noteLabel = new(), _harmonicsLabel = new(), _volumeLabel = new(), _help = new();
     private readonly Button _play = new(), _stop = new(), _save = new(), _open = new(), _reset = new();
+    private readonly Button _applyToStroik = new() { AutoSize = true };
+    private readonly CalibratorSession? _session;
     private ForkCalibration _calibration = new();
     private string _locale = UiLanguages.Codes.Contains(System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName)
         ? System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName : "en";
@@ -31,26 +54,37 @@ internal sealed class CalibratorForm : Form
     private int Midi => Math.Max(0, _notes.SelectedIndex) + 21;
     private string T(string pl, string en) => UiLanguages.Get(_locale, pl, en);
 
-    internal CalibratorForm()
+    internal CalibratorForm(CalibratorSession? session = null, ForkCalibration? input = null, string? language = null,
+        int midi = NoteCatalog.DefaultMidi)
     {
+        _session = session;
+        if (input is not null) _calibration = input;
+        if (language is not null && UiLanguages.Codes.Contains(language)) _locale = language;
         Size = new Size(650, 680);
         MinimumSize = new Size(430, 470);
         AutoScaleMode = AutoScaleMode.Dpi;
         StartPosition = FormStartPosition.CenterScreen;
-        var panel = new TableLayoutPanel { Dock = DockStyle.Fill, AutoScroll = true, ColumnCount = 1, Padding = new Padding(16) };
+        var panel = new TableLayoutPanel { Dock = DockStyle.Fill, AutoScroll = true, ColumnCount = 1, Padding = new Padding(18) };
         panel.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
         Controls.Add(panel);
-        foreach (Control item in new Control[] { _languageLabel, _language, _help, _noteLabel, _notes, _harmonicsLabel, _harmonics, _volumeLabel, _volume, _upperPartialsLabel, _upperPartials, _autoStrike })
+        foreach (Control item in new Control[] { _languageLabel, _language, _appearanceLabel, _appearance, _help, _noteLabel, _notes, _harmonicsLabel, _harmonics, _volumeLabel, _volume, _upperPartialsLabel, _upperPartials, _autoStrike })
         {
             item.Dock = DockStyle.Top;
+            item.Margin = new Padding(0, 2, 0, 6);
             if (item is Label label) label.AutoSize = true;
             panel.Controls.Add(item);
         }
         var buttons = new FlowLayoutPanel { AutoSize = true, Dock = DockStyle.Top };
         foreach (Button button in new[] { _play, _stop, _reset, _save, _open }) { button.AutoSize = true; buttons.Controls.Add(button); }
+        if (_session is not null)
+        {
+            buttons.Controls.Add(_applyToStroik);
+            _applyToStroik.Click += (_, _) => ApplyToStroik();
+        }
         panel.Controls.Add(buttons);
         _language.Items.AddRange(UiLanguages.Names);
         _language.SelectedIndex = Array.IndexOf(UiLanguages.Codes, _locale);
+        InitializeAppearance();
         _language.SelectedIndexChanged += (_, _) => { _locale = UiLanguages.Codes[_language.SelectedIndex]; Translate(); };
         _notes.SelectedIndexChanged += (_, _) => { if (!_loading) { _fork.Stop(); LoadTone(); if (_autoStrike.Checked) RestartPreview(); } };
         _harmonics.ValueChanged += (_, _) => StoreTone();
@@ -65,7 +99,7 @@ internal sealed class CalibratorForm : Form
         _reset.Click += (_, _) => { _calibration.Notes.Remove(Midi); _dirty = true; LoadTone(); if (_autoStrike.Checked) RestartPreview(); };
         FormClosing += (_, eventArgs) => { if (!CanDiscard()) eventArgs.Cancel = true; else { StopPreview(); _repeat.Dispose(); _fork.Dispose(); } };
         Translate();
-        _notes.SelectedIndex = NoteCatalog.DefaultMidi - 21;
+        _notes.SelectedIndex = midi - NoteCatalog.LowestMidi;
     }
 
     private void Translate()
@@ -73,6 +107,7 @@ internal sealed class CalibratorForm : Form
         string? version = typeof(CalibratorForm).Assembly.GetName().Version?.ToString(3);
         Text = T("Stroik — kalibrator kamertonu", "Stroik — fork calibrator") + " " + version;
         _languageLabel.Text = _language.AccessibleName = T("Język", "Language");
+        TranslateAppearance();
         _noteLabel.Text = _notes.AccessibleName = T("Dźwięk docelowy", "Target note");
         _harmonicsLabel.Text = _harmonics.AccessibleName = T("Harmoniczne wybranej nuty, procent", "Selected note harmonics, percent");
         _volumeLabel.Text = _volume.AccessibleName = T("Głośność wybranej nuty, procent", "Selected note volume, percent");
@@ -85,6 +120,7 @@ internal sealed class CalibratorForm : Form
         _reset.Text = T("Przywróć wartości tej nuty", "Reset this note");
         _save.Text = T("Zapisz kalibrację kamertonu", "Save fork calibration");
         _open.Text = T("Wczytaj kalibrację kamertonu", "Open fork calibration");
+        _applyToStroik.Text = _applyToStroik.AccessibleName = T("Zastosuj w Stroiku", "Apply in Stroik");
         int selected = Midi - 21;
         _loading = true;
         _notes.Items.Clear();
@@ -168,6 +204,20 @@ internal sealed class CalibratorForm : Form
         var answer = MessageBox.Show(this, T("Zapisać zmiany kalibracji?", "Save calibration changes?"), Text,
             MessageBoxButtons.YesNoCancel, MessageBoxIcon.Question);
         return answer == DialogResult.No || answer == DialogResult.Yes && Save();
+    }
+
+    private void ApplyToStroik()
+    {
+        try { _session!.WriteResult(_calibration); }
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException or InvalidDataException)
+        {
+            string text = T("Nie udało się przekazać kalibracji do Stroika. Możesz zapisać ją do pliku.",
+                "Could not send the calibration to Stroik. You can save it to a file.");
+            MessageBox.Show(this, text, Text, MessageBoxButtons.OK, MessageBoxIcon.Error);
+            return;
+        }
+        _dirty = false;
+        Close();
     }
 
     protected override bool ProcessCmdKey(ref Message msg, Keys keyData)

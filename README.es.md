@@ -1,4 +1,10 @@
-# Stroik 1.28
+# Stroik 1.29
+
+- En **Ajustes**, elige **Abrir el calibrador**. Stroik inicia `Stroik-Kalibrator.exe` desde su propia carpeta. Si el archivo no existe, Stroik ofrece descargarlo.
+- Al iniciarse desde Stroik, el calibrador carga la calibración activa del diapasón o el ajuste de fábrica integrado para 71 notas. **Aplicar en Stroik** envía los cambios al afinador y cierra la ventana del calibrador. Si también quieres un archivo JSON separado, guárdalo antes con **Ctrl+S**. **Ctrl+O** abre un archivo de calibración.
+- El calibrador 1.0.3 comparte el aspecto de Stroik. Puedes elegir **Como en Stroik**, **Claro** u **Oscuro**. El tema se guarda junto al programa, separado de los archivos de calibración.
+
+## Stroik 1.28
 
 - En la lista de notas, Ctrl+Arriba baja una octava y Ctrl+Abajo sube. I o S elige la siguiente nota sostenida, con Mayús elige la anterior.
 - La vista clásica muestra el nombre breve de la nota y menos controles. La vista para principiantes conserva la lista de octavas, la posición de las teclas y los botones Alt+N y Ctrl+Mayús+N. El campo de frecuencia incluye un ejemplo de escritura directa, 435.

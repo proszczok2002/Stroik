@@ -396,6 +396,7 @@ foreach(int midi in new[]{36,48,60,72,84}) {
 Console.WriteLine("Fifths C2/C3/C4/C5/C6: both expected components, no half-frequency component: OK");
 PortablePreferencesChecks.Run();
 await CalibratorChecks.CheckPolicyAndVerification();
+CalibratorSessionChecks.Run();
 Exception? uiError = null;
 using var uiSettings = new PortablePreferencesChecks.Fixture();
 var uiThread = new Thread(() =>

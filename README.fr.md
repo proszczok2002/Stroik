@@ -1,4 +1,10 @@
-# Stroik 1.28
+# Stroik 1.29
+
+- Dans les **Paramètres**, choisissez **Ouvrir l’étalonneur**. Stroik lance `Stroik-Kalibrator.exe` depuis son propre dossier. Si le fichier est absent, Stroik propose de le télécharger.
+- Lancé depuis Stroik, l’étalonneur charge l’étalonnage actif du diapason ou le préréglage d’usine intégré pour 71 notes. **Appliquer dans Stroik** transmet les modifications à l’accordeur et ferme la fenêtre de l’étalonneur. Pour conserver aussi un fichier JSON séparé, enregistrez-le d’abord avec **Ctrl+S**. **Ctrl+O** ouvre un fichier d’étalonnage.
+- L’étalonneur 1.0.3 reprend l’apparence de Stroik. Choisissez **Comme dans Stroik**, **Clair** ou **Sombre**. Le thème est enregistré dans le dossier du programme, séparément des fichiers d’étalonnage.
+
+## Stroik 1.28
 
 - Dans la liste des notes, Ctrl+Haut descend d’une octave et Ctrl+Bas monte. I ou S choisit la note diésée suivante, avec Maj la précédente.
 - La vue classique affiche un nom de note court et moins de commandes. La vue débutant garde la liste des octaves, la position des touches et les boutons Alt+N et Ctrl+Maj+N. Le champ de fréquence donne un exemple de saisie directe, 435.

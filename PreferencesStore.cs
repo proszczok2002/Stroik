@@ -8,6 +8,7 @@ internal sealed class PreferencesStore(string programDirectory, string legacyFil
     private readonly string _legacyRoot = Path.GetDirectoryName(legacyFile)!;
     internal bool CanSave { get; private set; }
     internal bool MigrationPending { get; private set; }
+    internal string ProgramDirectory => programDirectory;
 
     internal static PreferencesStore ForApplication(bool migrateOnLoad = true) => new(PortableData.ProgramDirectory,
         Path.Combine(PortableData.LegacyDirectory, "settings.json"), migrateOnLoad);

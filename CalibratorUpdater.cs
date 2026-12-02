@@ -8,7 +8,7 @@ internal sealed record CalibratorRelease(Version Version, Uri Executable, string
 
 internal static class CalibratorUpdater
 {
-    internal const string ExecutableName = "Stroik-Kalibrator.exe";
+    internal const string ExecutableName = CalibratorSession.ExecutableName;
     private const string Repository = "proszczok2002/Stroik";
     private static readonly Uri Manifest = new($"https://raw.githubusercontent.com/{Repository}/main/calibrator-update.json");
     private static readonly HttpClient Client = new() { Timeout = TimeSpan.FromSeconds(15) };

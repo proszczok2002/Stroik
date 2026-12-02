@@ -1,55 +1,49 @@
-# Stroik 1.28
+# Stroik 1.29
 
 ## Polski
 
-Stroik 1.28
+Stroik 1.29 dla Windows
 
-- Na liście nut Ctrl+góra wybiera oktawę niżej, a Ctrl+dół oktawę wyżej. I lub S wybiera kolejny dźwięk z krzyżykiem, a z Shiftem wraca do poprzedniego.
-- Widok klasyczny podaje krótką nazwę nuty i ma mniej kontrolek. Początkujący nadal mają listę oktaw, opis położenia klawisza oraz przyciski Alt+N i Ctrl+Shift+N. Pole częstotliwości podpowiada, że można wpisać np. 435.
-- Tryb graficzny rysuje struny i pokrętła ukulele, gitary, basu oraz skrzypiec. Dla obu strojów ukulele pokazuje kierunek obrotu zgodny z opisanym układem. Podświetlenie struny i pokrętła używa kolorów klawiatury.
-- Rozszerzono wskazówki dla początkujących o położenie kołków w pianinie i fortepianie oraz opis pokręteł ukulele.
+- W Ustawieniach znajdziesz **Otwórz kalibrator**. Stroik uruchomi Kalibrator z tego samego folderu lub zaproponuje pobranie.
+- Kalibrator otwiera używaną kalibrację kamertonu lub fabryczny preset 71 nut. Kliknij **Zastosuj w Stroiku**, aby przekazać zmiany do stroika. Ctrl+O i Ctrl+S służą do pracy z plikami kalibracji JSON.
+- Kalibrator 1.0.3 ma wygląd Stroika oraz motywy **Jak w Stroiku**, **Jasny** i **Ciemny**.
 
 ## English
 
-Stroik 1.28
+Stroik 1.29 for Windows
 
-- In the note list, Ctrl+Up moves down an octave and Ctrl+Down moves up. I or S selects the next sharp note. Hold Shift to go to the previous one.
-- Classic shows a short note name and fewer controls. Beginner retains the octave list, piano key positions, and buttons for Alt+N and Ctrl+Shift+N. The frequency field explains direct entry, for example 435.
-- Visual mode shows strings and pegs for ukulele, guitar, bass and violin. Both ukulele tunings show which way to turn on the illustrated headstock. The active string and peg use the same colours as piano keys.
-- Beginner guidance now covers the tuning pin layout on upright and grand pianos and the illustrated ukulele peg layout.
+- Choose **Open calibrator** in Settings. Stroik launches the calibrator from the same folder or offers to download it.
+- The calibrator opens the active fork calibration or the factory preset for 71 notes. Choose **Apply in Stroik** to send your changes to the tuner. Use Ctrl+O and Ctrl+S to work with JSON calibration files.
+- Calibrator 1.0.3 shares Stroik's appearance and offers **Match Stroik**, **Light**, and **Dark** themes.
 
 ## Deutsch
 
-Stroik 1.28
+Stroik 1.29 für Windows
 
-- In der Tonliste geht Strg+Pfeil hoch eine Oktave tiefer, Strg+Pfeil runter eine höher. I oder S wählt den nächsten Kreuzton, mit Umschalt den vorherigen.
-- Die klassische Ansicht zeigt kurze Tonnamen und weniger Bedienelemente. Die Einsteigeransicht behält Oktavliste, Tastenbeschreibung und Schaltflächen für Alt+N und Strg+Umschalt+N. Das Frequenzfeld erläutert die direkte Eingabe, etwa 435.
-- Der visuelle Modus zeigt Saiten und Mechaniken für Ukulele, Gitarre, Bass und Violine. Beide Ukulelenstimmungen zeigen die Drehrichtung für den abgebildeten Kopf. Saite und Mechanik verwenden dieselben Farben wie die Klaviertasten.
-- Die Einsteigerhilfe erläutert Stimmwirbel bei Klavier und Flügel sowie die Mechaniken der abgebildeten Ukulele.
+- Wählen Sie in den Einstellungen **Kalibrator öffnen**. Stroik startet den Kalibrator aus demselben Ordner oder bietet den Download an.
+- Der Kalibrator lädt die aktive Stimmgabelkalibrierung oder die Werksvorgabe für 71 Töne. Mit **In Stroik anwenden** übernehmen Sie die Änderungen ins Stimmgerät. Strg+O und Strg+S öffnen und speichern JSON-Kalibrierdateien.
+- Kalibrator 1.0.3 übernimmt das Erscheinungsbild von Stroik und bietet **Wie in Stroik**, **Hell** und **Dunkel**.
 
 ## Русский
 
-Stroik 1.28
+Stroik 1.29 для Windows
 
-- В списке нот Ctrl+вверх понижает на октаву, Ctrl+вниз повышает. I или S выбирает следующую ноту с диезом, с Shift — предыдущую.
-- Классический вид показывает краткое название ноты и меньше элементов. Для начинающих остались список октав, описание положения клавиш и кнопки Alt+N и Ctrl+Shift+N. В поле частоты появился пример ввода 435.
-- Визуальный режим показывает струны и колки укулеле, гитары, бас-гитары и скрипки. Для обоих строев укулеле показано направление вращения на изображённой головке. Струна и колок выделяются теми же цветами, что и клавиши.
-- В советы для начинающих добавлено расположение колков пианино, рояля и укулеле из схемы.
+- В настройках выберите **Открыть калибратор**. Stroik запустит калибратор из той же папки или предложит его скачать.
+- Калибратор загружает действующую калибровку камертона или заводскую настройку для 71 ноты. Выберите **Применить в Stroik**, чтобы передать изменения в тюнер. Ctrl+O и Ctrl+S открывают и сохраняют файлы калибровки JSON.
+- Калибратор 1.0.3 оформлен в стиле Stroik. Доступны темы **Как в Stroik**, **Светлая** и **Тёмная**.
 
 ## Français
 
-Stroik 1.28
+Stroik 1.29 pour Windows
 
-- Dans la liste des notes, Ctrl+Haut descend d’une octave et Ctrl+Bas monte. I ou S choisit la note diésée suivante, avec Maj la précédente.
-- La vue classique affiche un nom de note court et moins de commandes. La vue débutant garde la liste des octaves, la position des touches et les boutons Alt+N et Ctrl+Maj+N. Le champ de fréquence donne un exemple de saisie directe, 435.
-- Le mode visuel affiche les cordes et mécaniques de l’ukulélé, de la guitare, de la basse et du violon. Les deux accords d’ukulélé indiquent le sens de rotation sur la tête représentée. La corde et sa mécanique reprennent les couleurs du clavier.
-- L’aide explique aussi où trouver les chevilles du piano droit et du piano à queue et les mécaniques de l’ukulélé représenté.
+- Choisissez **Ouvrir l’étalonneur** dans les paramètres. Stroik lance l’étalonneur depuis le même dossier ou propose de le télécharger.
+- L’étalonneur charge l’étalonnage actif du diapason ou le préréglage d’usine pour 71 notes. Choisissez **Appliquer dans Stroik** pour transmettre vos modifications à l’accordeur. Ctrl+O et Ctrl+S ouvrent et enregistrent les fichiers d’étalonnage JSON.
+- L’étalonneur 1.0.3 reprend l’apparence de Stroik et propose **Comme dans Stroik**, **Clair** et **Sombre**.
 
 ## Español
 
-Stroik 1.28
+Stroik 1.29 para Windows
 
-- En la lista de notas, Ctrl+Arriba baja una octava y Ctrl+Abajo sube. I o S elige la siguiente nota sostenida, con Mayús elige la anterior.
-- La vista clásica muestra el nombre breve de la nota y menos controles. La vista para principiantes conserva la lista de octavas, la posición de las teclas y los botones Alt+N y Ctrl+Mayús+N. El campo de frecuencia incluye un ejemplo de escritura directa, 435.
-- El modo visual muestra las cuerdas y clavijas del ukelele, guitarra, bajo y violín. Para las dos afinaciones de ukelele indica el sentido de giro en el clavijero del dibujo. La cuerda y su clavija usan los colores del teclado.
-- La ayuda para principiantes explica la ubicación de las clavijas en pianos verticales y de cola y en el ukelele del esquema.
+- Elige **Abrir el calibrador** en Ajustes. Stroik inicia el calibrador desde la misma carpeta u ofrece descargarlo.
+- El calibrador carga la calibración activa del diapasón o el ajuste de fábrica para 71 notas. Elige **Aplicar en Stroik** para enviar los cambios al afinador. Usa Ctrl+O y Ctrl+S para abrir y guardar archivos de calibración JSON.
+- El calibrador 1.0.3 comparte el aspecto de Stroik y ofrece **Como en Stroik**, **Claro** y **Oscuro**.

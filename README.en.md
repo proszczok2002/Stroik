@@ -1,4 +1,10 @@
-# Stroik 1.28
+# Stroik 1.29
+
+- In **Settings**, choose **Open calibrator**. Stroik launches `Stroik-Kalibrator.exe` from its own folder. If the file is missing, Stroik offers to download it.
+- When launched from Stroik, the calibrator loads the active fork calibration or the built-in factory preset for 71 notes. **Apply in Stroik** sends the changes to the tuner and closes the calibrator window. Use **Ctrl+S** first if you also want a separate JSON file. **Ctrl+O** opens a calibration file.
+- Calibrator 1.0.3 shares Stroik's appearance. Under **Appearance theme**, choose **Match Stroik**, **Light**, or **Dark**. The theme preference is stored next to the program, separately from calibration files.
+
+## Stroik 1.28
 
 - In the note list, Ctrl+Up moves down an octave and Ctrl+Down moves up. I or S selects the next sharp note. Hold Shift to go to the previous one.
 - Classic shows a short note name and fewer controls. Beginner retains the octave list, piano key positions, and buttons for Alt+N and Ctrl+Shift+N. The frequency field explains direct entry, for example 435.

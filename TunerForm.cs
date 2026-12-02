@@ -2,7 +2,6 @@ using System.ComponentModel;
 using System.Diagnostics;
 using System.Drawing;
 using System.Globalization;
-using System.Runtime.InteropServices;
 using System.Windows.Forms.Automation;
 
 namespace Stroik;
@@ -180,7 +179,6 @@ internal sealed partial class TunerForm : Form
         Add(settingsContent, _calibrationTitle); Add(settingsContent, _calibration); Add(settingsContent, _calibrationHelp);
         Add(settingsContent, _automaticUpdates); Add(settingsContent, _updateMinutesTitle); Add(settingsContent, _updateMinutes);
         Add(settingsContent, _updates); Add(settingsContent, _updateStatus);
-        AddCalibratorSettings(settingsContent);
         Add(settingsContent, _recentChanges); Add(settingsContent, _about); Add(settingsContent, _licenses); Add(settingsContent, _website);
         Add(settingsContent, _supportTitle);
         var supportButtons = new FlowLayoutPanel { AutoSize = true, Dock = DockStyle.Fill, WrapContents = true };
@@ -965,35 +963,22 @@ internal sealed partial class TunerForm : Form
     private void DrawTab(DrawItemEventArgs e)
     {
         bool selected = e.Index == _tabs.SelectedIndex;
-        Color background = _dark.Checked
+        bool dark = WindowsTheme.IsDark(_dark.Checked);
+        Color background = dark
             ? (selected ? Color.FromArgb(48, 48, 48) : Color.FromArgb(36, 36, 36))
             : (selected ? SystemColors.ControlLightLight : SystemColors.Control);
         using var brush = new SolidBrush(background);
         e.Graphics.FillRectangle(brush, e.Bounds);
         TextRenderer.DrawText(e.Graphics, _tabs.TabPages[e.Index].Text, _tabs.Font, e.Bounds,
-            _dark.Checked ? Color.WhiteSmoke : SystemColors.ControlText,
+            dark ? Color.WhiteSmoke : SystemColors.ControlText,
             TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPrefix);
         if ((e.State & DrawItemState.Focus) != 0) ControlPaint.DrawFocusRectangle(e.Graphics, e.Bounds);
     }
     private void ApplyTheme()
     {
-        Color background = _dark.Checked ? Color.FromArgb(30, 30, 30) : SystemColors.Control;
-        Color foreground = _dark.Checked ? Color.WhiteSmoke : SystemColors.ControlText;
-        Color field = _dark.Checked ? Color.FromArgb(48, 48, 48) : SystemColors.Window;
-        foreach (Control control in Walk(this))
-        {
-            control.BackColor = control is TextBox or ComboBox or NumericUpDown ? field : background;
-            control.ForeColor = foreground;
-            if (control is Button button) button.UseVisualStyleBackColor = !_dark.Checked;
-        }
+        WindowsTheme.Apply(this, _dark.Checked);
         _tabs.Invalidate();
         _meter.Invalidate(); _keyboard.Invalidate(); _stringDiagram.Invalidate();
-        if (OperatingSystem.IsWindowsVersionAtLeast(10, 0, 17763))
-        {
-            int enabled = _dark.Checked ? 1 : 0;
-            if (DwmSetWindowAttribute(Handle, 20, ref enabled, sizeof(int)) != 0)
-                DwmSetWindowAttribute(Handle, 19, ref enabled, sizeof(int));
-        }
     }
     private void UpdateGuide()
     {
@@ -1411,7 +1396,7 @@ internal sealed partial class TunerForm : Form
     }
     internal async Task CheckUpdatesAsync(bool quiet, Func<Task<ReleaseInfo?>>? findRelease = null)
     {
-        if (_closing || IsDisposed || _calibratorBusy || (quiet && !_automaticUpdates.Checked) || !_updateChecks.TryBegin()) return;
+        if (_closing || IsDisposed || _calibratorBusy || _calibratorOpening || (quiet && !_automaticUpdates.Checked) || !_updateChecks.TryBegin()) return;
         bool prompted = false;
         if (!quiet)
         {
@@ -1469,8 +1454,6 @@ internal sealed partial class TunerForm : Form
         if (disposing) { if (_noteKeyFilter is not null) { Application.RemoveMessageFilter(_noteKeyFilter); _noteKeyFilter = null; } _closing = true; _updateTimer.Dispose(); _speech.Dispose(); _practiceTimer.Dispose(); _audioMonitor?.Dispose(); }
         base.Dispose(disposing);
     }
-    [DllImport("dwmapi.dll")]
-    private static extern int DwmSetWindowAttribute(IntPtr window, int attribute, ref int value, int valueSize);
     private sealed record Choice(int Id, double Value, string Description)
     {
         public override string ToString() => Description;

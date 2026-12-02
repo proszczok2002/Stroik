@@ -68,6 +68,7 @@ internal sealed partial class TunerForm
         };
 
         foreach (Control item in new Control[] { _forkVolumeLabel, _forkVolume, _monitorVolumeLabel, _monitorVolume, _calibrationLoad, _calibrationClear }) Add(settings, item);
+        AddCalibratorSettings(settings);
         _forkVolume.ValueChanged += (_, _) => { UpdateVolumeLabels(); Persist(); };
         _monitorVolume.ValueChanged += (_, _) => { _monitorLevel = _monitorVolume.Value; UpdateVolumeLabels(); Persist(); };
         _calibrationLoad.Click += (_, _) => OpenTuningFile(true);

@@ -1,4 +1,10 @@
-# Stroik 1.28
+# Stroik 1.29
+
+- Wählen Sie unter **Einstellungen** die Schaltfläche **Kalibrator öffnen**. Stroik startet `Stroik-Kalibrator.exe` aus seinem eigenen Ordner. Wenn die Datei fehlt, bietet Stroik den Download an.
+- Beim Start aus Stroik lädt der Kalibrator die aktive Stimmgabelkalibrierung oder die integrierte Werksvorgabe für 71 Töne. **In Stroik anwenden** übernimmt die Änderungen ins Stimmgerät und schließt das Fenster des Kalibrators. Wenn Sie zusätzlich eine eigene JSON-Datei möchten, speichern Sie sie zuerst mit **Strg+S**. **Strg+O** öffnet eine Kalibrierdatei.
+- Kalibrator 1.0.3 verwendet das Erscheinungsbild von Stroik. Als Design stehen **Wie in Stroik**, **Hell** und **Dunkel** zur Wahl. Die Einstellung wird im Programmordner getrennt von den Kalibrierdateien gespeichert.
+
+## Stroik 1.28
 
 - In der Tonliste geht Strg+Pfeil hoch eine Oktave tiefer, Strg+Pfeil runter eine höher. I oder S wählt den nächsten Kreuzton, mit Umschalt den vorherigen.
 - Die klassische Ansicht zeigt kurze Tonnamen und weniger Bedienelemente. Die Einsteigeransicht behält Oktavliste, Tastenbeschreibung und Schaltflächen für Alt+N und Strg+Umschalt+N. Das Frequenzfeld erläutert die direkte Eingabe, etwa 435.
