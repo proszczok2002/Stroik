@@ -1,4 +1,9 @@
-# Stroik 1.29
+# Stroik 1.30
+
+- In der Einsteigeransicht gelangen Sie mit **Tab** zu den Hinweisen zur Stimmmethode oder zum gewählten Instrument. NVDA liest die Zeile am Cursor vor. Mit **Pfeil nach unten** wechseln Sie zur nächsten Zeile. **Einfg+A** startet im Laptop-Tastaturlayout von NVDA das fortlaufende Lesen.
+- Wenn Sie zum Hinweisfeld zurückkehren, bleibt die manuell markierte Textstelle ausgewählt. Das Windows-Paket enthält Kalibrator 1.0.3.
+
+## Stroik 1.29
 
 - Wählen Sie unter **Einstellungen** die Schaltfläche **Kalibrator öffnen**. Stroik startet `Stroik-Kalibrator.exe` aus seinem eigenen Ordner. Wenn die Datei fehlt, bietet Stroik den Download an.
 - Beim Start aus Stroik lädt der Kalibrator die aktive Stimmgabelkalibrierung oder die integrierte Werksvorgabe für 71 Töne. **In Stroik anwenden** übernimmt die Änderungen ins Stimmgerät und schließt das Fenster des Kalibrators. Wenn Sie zusätzlich eine eigene JSON-Datei möchten, speichern Sie sie zuerst mit **Strg+S**. **Strg+O** öffnet eine Kalibrierdatei.

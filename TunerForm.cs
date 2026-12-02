@@ -19,8 +19,8 @@ internal sealed partial class TunerForm : Form
     private readonly Label _preferencesIntro = MakeLabel();
     private readonly Label _heading = MakeLabel(20), _intro = MakeLabel(), _status = MakeLabel();
     private readonly Label _methodTitle = MakeLabel(), _instrumentTitle = MakeLabel(), _viewTitle = MakeLabel();
-    private readonly TextBox _beginnerHint = new() { ReadOnly = true, Multiline = true, ScrollBars = ScrollBars.Vertical, Height = 150, TabStop = true };
-    private readonly TextBox _methodHelp = new() { ReadOnly = true, Multiline = true, ScrollBars = ScrollBars.Vertical, Height = 100, TabStop = true };
+    private readonly GuidanceTextBox _beginnerHint = new() { Height = 150 };
+    private readonly GuidanceTextBox _methodHelp = new() { Height = 100 };
     private readonly Label _hybridPauseTitle = MakeLabel();
     private readonly EditableNumber _hybridPause = new() { Minimum = 0, Maximum = 60, Value = 0 };
     private bool _waitingForGuidance;

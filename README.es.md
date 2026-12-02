@@ -1,4 +1,9 @@
-# Stroik 1.29
+# Stroik 1.30
+
+- En la vista para principiantes, pulsa **Tab** para pasar a las indicaciones del método de afinación o del instrumento elegido. NVDA lee la línea donde está el cursor. Pulsa **flecha abajo** para leer la siguiente. **Insert+A** inicia la lectura continua con la distribución de teclado portátil de NVDA.
+- Stroik conserva el texto seleccionado manualmente al regresar a las indicaciones. El paquete de Windows incluye el calibrador 1.0.3.
+
+## Stroik 1.29
 
 - En **Ajustes**, elige **Abrir el calibrador**. Stroik inicia `Stroik-Kalibrator.exe` desde su propia carpeta. Si el archivo no existe, Stroik ofrece descargarlo.
 - Al iniciarse desde Stroik, el calibrador carga la calibración activa del diapasón o el ajuste de fábrica integrado para 71 notas. **Aplicar en Stroik** envía los cambios al afinador y cierra la ventana del calibrador. Si también quieres un archivo JSON separado, guárdalo antes con **Ctrl+S**. **Ctrl+O** abre un archivo de calibración.

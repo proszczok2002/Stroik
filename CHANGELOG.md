@@ -1,5 +1,17 @@
 # Changelog / Historia zmian
 
+## 1.0.30 (Windows)
+
+PL
+
+- Tab ustawia kursor w polach wskazówek dotyczących metody strojenia i wybranego instrumentu bez automatycznego zaznaczania całej treści. Po powrocie do pola Stroik zachowuje zaznaczony ręcznie fragment.
+- Test z NVDA 2026.3.2 potwierdził odczyt pierwszej linii po wejściu Tabem na oba pola, następnej po naciśnięciu strzałki w dół oraz całej treści po użyciu Insert+A w układzie laptopa NVDA.
+
+EN
+
+- Tab moves the caret into the guidance fields for the tuning method and selected instrument without automatically selecting all the text. Stroik preserves a manual selection when you return to the field.
+- Testing with NVDA 2026.3.2 confirmed that Tab reads the first line in both fields, Down Arrow reads the next line, and Insert+A in NVDA’s laptop layout reads through to the end.
+
 ## 1.0.29 (Windows)
 
 PL

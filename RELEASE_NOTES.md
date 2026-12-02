@@ -1,49 +1,49 @@
-# Stroik 1.29
+# Stroik 1.30
 
 ## Polski
 
-Stroik 1.29 dla Windows
+Stroik 1.30 dla Windows
 
-- W Ustawieniach znajdziesz **Otwórz kalibrator**. Stroik uruchomi Kalibrator z tego samego folderu lub zaproponuje pobranie.
-- Kalibrator otwiera używaną kalibrację kamertonu lub fabryczny preset 71 nut. Kliknij **Zastosuj w Stroiku**, aby przekazać zmiany do stroika. Ctrl+O i Ctrl+S służą do pracy z plikami kalibracji JSON.
-- Kalibrator 1.0.3 ma wygląd Stroika oraz motywy **Jak w Stroiku**, **Jasny** i **Ciemny**.
+- Tab umieszcza kursor w treści wskazówek dotyczących metody strojenia lub instrumentu bez automatycznego zaznaczania całego pola. NVDA czyta linię przy kursorze.
+- Strzałka w dół przechodzi do następnej linii. Insert+A w układzie laptopa NVDA rozpoczyna odczyt ciągły. Po powrocie do pola Stroik zachowuje zaznaczony ręcznie fragment.
+- Pakiet Windows zawiera Kalibrator 1.0.3.
 
 ## English
 
-Stroik 1.29 for Windows
+Stroik 1.30 for Windows
 
-- Choose **Open calibrator** in Settings. Stroik launches the calibrator from the same folder or offers to download it.
-- The calibrator opens the active fork calibration or the factory preset for 71 notes. Choose **Apply in Stroik** to send your changes to the tuner. Use Ctrl+O and Ctrl+S to work with JSON calibration files.
-- Calibrator 1.0.3 shares Stroik's appearance and offers **Match Stroik**, **Light**, and **Dark** themes.
+- Tab moves the caret into the tuning-method or instrument guidance without automatically selecting all the text. NVDA reads the line at the caret.
+- Down Arrow moves to the next line. Insert+A in NVDA’s laptop layout starts continuous reading. Stroik preserves a manual selection when you return to the field.
+- The Windows package includes Calibrator 1.0.3.
 
 ## Deutsch
 
-Stroik 1.29 für Windows
+Stroik 1.30 für Windows
 
-- Wählen Sie in den Einstellungen **Kalibrator öffnen**. Stroik startet den Kalibrator aus demselben Ordner oder bietet den Download an.
-- Der Kalibrator lädt die aktive Stimmgabelkalibrierung oder die Werksvorgabe für 71 Töne. Mit **In Stroik anwenden** übernehmen Sie die Änderungen ins Stimmgerät. Strg+O und Strg+S öffnen und speichern JSON-Kalibrierdateien.
-- Kalibrator 1.0.3 übernimmt das Erscheinungsbild von Stroik und bietet **Wie in Stroik**, **Hell** und **Dunkel**.
+- Mit Tab gelangt der Cursor in die Hinweise zur Stimmmethode oder zum Instrument, ohne den ganzen Text automatisch zu markieren. NVDA liest die Zeile am Cursor vor.
+- Pfeil nach unten wechselt zur nächsten Zeile. Einfg+A startet im Laptop-Tastaturlayout von NVDA das fortlaufende Lesen. Beim Zurückkehren bleibt eine manuell markierte Textstelle ausgewählt.
+- Das Windows-Paket enthält Kalibrator 1.0.3.
 
 ## Русский
 
-Stroik 1.29 для Windows
+Stroik 1.30 для Windows
 
-- В настройках выберите **Открыть калибратор**. Stroik запустит калибратор из той же папки или предложит его скачать.
-- Калибратор загружает действующую калибровку камертона или заводскую настройку для 71 ноты. Выберите **Применить в Stroik**, чтобы передать изменения в тюнер. Ctrl+O и Ctrl+S открывают и сохраняют файлы калибровки JSON.
-- Калибратор 1.0.3 оформлен в стиле Stroik. Доступны темы **Как в Stroik**, **Светлая** и **Тёмная**.
+- Клавиша Tab перемещает курсор в поле подсказок о способе настройки или инструменте без автоматического выделения всего текста. NVDA читает строку под курсором.
+- Стрелка вниз переводит курсор на следующую строку. Insert+A в раскладке NVDA для ноутбуков запускает непрерывное чтение. При возврате в поле Stroik сохраняет выделенный вручную фрагмент.
+- В пакет для Windows входит калибратор 1.0.3.
 
 ## Français
 
-Stroik 1.29 pour Windows
+Stroik 1.30 pour Windows
 
-- Choisissez **Ouvrir l’étalonneur** dans les paramètres. Stroik lance l’étalonneur depuis le même dossier ou propose de le télécharger.
-- L’étalonneur charge l’étalonnage actif du diapason ou le préréglage d’usine pour 71 notes. Choisissez **Appliquer dans Stroik** pour transmettre vos modifications à l’accordeur. Ctrl+O et Ctrl+S ouvrent et enregistrent les fichiers d’étalonnage JSON.
-- L’étalonneur 1.0.3 reprend l’apparence de Stroik et propose **Comme dans Stroik**, **Clair** et **Sombre**.
+- La touche Tab place le curseur dans les conseils sur la méthode d’accordage ou l’instrument sans sélectionner automatiquement tout le texte. NVDA lit la ligne du curseur.
+- La flèche bas passe à la ligne suivante. Inser+A lance la lecture continue dans la disposition « ordinateur portable » de NVDA. Stroik conserve la sélection manuelle lorsque vous revenez au champ.
+- Le paquet Windows inclut l’étalonneur 1.0.3.
 
 ## Español
 
-Stroik 1.29 para Windows
+Stroik 1.30 para Windows
 
-- Elige **Abrir el calibrador** en Ajustes. Stroik inicia el calibrador desde la misma carpeta u ofrece descargarlo.
-- El calibrador carga la calibración activa del diapasón o el ajuste de fábrica para 71 notas. Elige **Aplicar en Stroik** para enviar los cambios al afinador. Usa Ctrl+O y Ctrl+S para abrir y guardar archivos de calibración JSON.
-- El calibrador 1.0.3 comparte el aspecto de Stroik y ofrece **Como en Stroik**, **Claro** y **Oscuro**.
+- Tab sitúa el cursor en las indicaciones del método de afinación o del instrumento sin seleccionar automáticamente todo el texto. NVDA lee la línea donde está el cursor.
+- La flecha abajo pasa a la línea siguiente. Insert+A inicia la lectura continua con la distribución de teclado portátil de NVDA. Stroik conserva la selección manual al volver al campo.
+- El paquete de Windows incluye el calibrador 1.0.3.

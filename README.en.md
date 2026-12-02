@@ -1,4 +1,9 @@
-# Stroik 1.29
+# Stroik 1.30
+
+- In Beginner view, press **Tab** to move to the guidance for the tuning method or selected instrument. NVDA reads the line at the caret, and **Down Arrow** reads the next line. **Insert+A** in NVDA’s laptop layout starts continuous reading.
+- Stroik preserves a manual selection when you return to the guidance field. The Windows ZIP includes Calibrator 1.0.3.
+
+## Stroik 1.29
 
 - In **Settings**, choose **Open calibrator**. Stroik launches `Stroik-Kalibrator.exe` from its own folder. If the file is missing, Stroik offers to download it.
 - When launched from Stroik, the calibrator loads the active fork calibration or the built-in factory preset for 71 notes. **Apply in Stroik** sends the changes to the tuner and closes the calibrator window. Use **Ctrl+S** first if you also want a separate JSON file. **Ctrl+O** opens a calibration file.

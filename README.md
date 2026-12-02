@@ -1,4 +1,9 @@
-# Stroik 1.29
+# Stroik 1.30
+
+- W widoku dla początkujących naciśnij **Tab**, aby wejść na wskazówki metody strojenia lub wybranego instrumentu. NVDA odczyta linię przy kursorze, a **strzałka w dół** przejdzie do kolejnej. **Insert+A** w układzie laptopa NVDA rozpoczyna odczyt ciągły.
+- Stroik zachowuje zaznaczony ręcznie fragment po powrocie do wskazówek. Pakiet Windows zawiera Kalibrator 1.0.3.
+
+## Stroik 1.29
 
 - W **Ustawieniach** wybierz **Otwórz kalibrator**. Stroik uruchomi `Stroik-Kalibrator.exe` ze swojego folderu. Jeśli pliku brakuje, zaproponuje pobranie.
 - Kalibrator otwarty ze Stroika wczytuje używaną kalibrację kamertonu lub wbudowany preset fabryczny 71 nut. **Zastosuj w Stroiku** przekazuje zmiany do Stroika i zamyka okno Kalibratora. Jeśli chcesz mieć też osobny plik JSON, zapisz go wcześniej przez **Ctrl+S**. **Ctrl+O** otwiera plik kalibracji.

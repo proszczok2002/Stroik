@@ -1,4 +1,9 @@
-# Stroik 1.29
+# Stroik 1.30
+
+- Dans la vue débutant, appuyez sur **Tab** pour atteindre les conseils sur la méthode d’accordage ou l’instrument sélectionné. NVDA lit la ligne du curseur et la **flèche bas** passe à la ligne suivante. **Inser+A** lance la lecture continue dans la disposition « ordinateur portable » de NVDA.
+- Stroik conserve la sélection manuelle lorsque vous revenez au champ de conseils. Le paquet Windows inclut l’étalonneur 1.0.3.
+
+## Stroik 1.29
 
 - Dans les **Paramètres**, choisissez **Ouvrir l’étalonneur**. Stroik lance `Stroik-Kalibrator.exe` depuis son propre dossier. Si le fichier est absent, Stroik propose de le télécharger.
 - Lancé depuis Stroik, l’étalonneur charge l’étalonnage actif du diapason ou le préréglage d’usine intégré pour 71 notes. **Appliquer dans Stroik** transmet les modifications à l’accordeur et ferme la fenêtre de l’étalonneur. Pour conserver aussi un fichier JSON séparé, enregistrez-le d’abord avec **Ctrl+S**. **Ctrl+O** ouvre un fichier d’étalonnage.

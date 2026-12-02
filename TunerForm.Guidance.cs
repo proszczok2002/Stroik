@@ -111,12 +111,30 @@ internal sealed partial class TunerForm
         {
             // Readers without a completion API keep the reference silent until the user is ready.
             using var dialog = new Form { Text = T("Wskazówki przed strojeniem", "Guidance before tuning"), Size = new Size(660, 440), StartPosition = FormStartPosition.CenterParent };
-            var body = new TextBox { ReadOnly = true, Multiline = true, ScrollBars = ScrollBars.Vertical, Dock = DockStyle.Fill, Text = text };
+            var body = new GuidanceTextBox { Dock = DockStyle.Fill, Text = text, AccessibleName = dialog.Text };
             var start = new Button { Text = T("Rozpocznij po wysłuchaniu wskazówek", "Start after listening to guidance"), Dock = DockStyle.Bottom, Height = 60, DialogResult = DialogResult.OK };
             dialog.Controls.Add(body); dialog.Controls.Add(start); dialog.AcceptButton = start;
             if (dialog.ShowDialog(this) != DialogResult.OK) { StopMicrophone(false); return; }
         }
         if (epoch != _guidanceEpoch || _microphone is null) return;
         _waitingForGuidance = false; Strike();
+    }
+}
+
+internal sealed class GuidanceTextBox : TextBox
+{
+    internal GuidanceTextBox()
+    {
+        ReadOnly = true;
+        Multiline = true;
+        ScrollBars = ScrollBars.Vertical;
+    }
+
+    protected override void OnGotFocus(EventArgs e)
+    {
+        // WinForms selects all text on the first keyboard focus after Text is set.
+        // Keep the native caret or a selection the reader deliberately made.
+        if (SelectionLength == 0) Select(SelectionStart, 0);
+        base.OnGotFocus(e);
     }
 }

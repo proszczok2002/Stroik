@@ -92,6 +92,7 @@ internal static class CurrentReleaseChecks
     {
         var saved=(Preferences)Call(form,"ReadSettings")!;
         try {
+            CheckGuidanceTabFocus(form);
             foreach(string code in UiLanguages.Codes) {
                 if(ReleaseNotes.Current(code).Length<300)throw new Exception("Missing localized release notes: "+code);
                 foreach(TunerView view in Enum.GetValues<TunerView>()) {
@@ -195,6 +196,45 @@ internal static class CurrentReleaseChecks
             CheckMappingAndSpeakerAdvance(form);
             Console.WriteLine("Six languages, accessible edits/guidance, fork controls, quiet startup, speech pause, black keys and 245 unclipped fork combinations: OK");
         } finally { Call(form,"ApplySettings",saved); }
+    }
+
+    private static void CheckGuidanceTabFocus(TunerForm form)
+    {
+        var tabs = Get<TabControl>(form, "_tabs");
+        tabs.SelectedTab = Get<TabPage>(form, "_tunerTab");
+        var fields = new[]
+        {
+            (Previous: Get<ComboBox>(form, "_method"), Guidance: Get<TextBox>(form, "_methodHelp")),
+            (Previous: Get<ComboBox>(form, "_consonance"), Guidance: Get<TextBox>(form, "_beginnerHint"))
+        };
+        foreach (string language in new[] { "pl", "en" })
+        {
+            Call(form, "ApplySettings", new Preferences
+            {
+                Language = language, View = TunerView.Beginner, Method = TuningMethod.HybridSpeakers,
+                Consonance = Consonance.Off, AutomaticUpdates = false, CheckCalibratorOnStartup = false
+            });
+            foreach (var (previous, guidance) in fields)
+            {
+                TabToGuidance(previous, guidance);
+                if (guidance.SelectionStart != 0 || guidance.SelectionLength != 0)
+                    throw new Exception($"Tab incorrectly selected {guidance.SelectionLength} characters in {guidance.AccessibleName} ({language}).");
+
+                guidance.Select(5, 3);
+                TabToGuidance(previous, guidance);
+                if (guidance.SelectionStart != 5 || guidance.SelectionLength != 3)
+                    throw new Exception($"Refocusing {guidance.AccessibleName} changed the user's selection ({language}).");
+            }
+        }
+        Console.WriteLine("Beginner guidance Tab focus starts at the text and preserves manual selection on return: OK (PL/EN).");
+
+        static void TabToGuidance(Control previous, TextBox guidance)
+        {
+            if (!previous.Focus() || guidance.Parent is not Control panel ||
+                !panel.SelectNextControl(previous, forward: true, tabStopOnly: true, nested: true, wrap: false) ||
+                !guidance.Focused)
+                throw new Exception($"Tab could not reach {guidance.AccessibleName} from {previous.AccessibleName}.");
+        }
     }
 
     private static short[] Tone(double hz, int frame) => Enumerable.Range(0, 4096)
