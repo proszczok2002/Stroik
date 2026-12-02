@@ -77,6 +77,18 @@ internal sealed partial class TunerForm
         };
     }
 
+    private string UkuleleGuidance()
+    {
+        string layout = _ukuleleKind == UkuleleTuning.Standard
+            ? T("Ukulele standardowe: od podłogi A–E–C–G. Dolne prawe pokrętło to A, a górne prawe to G.",
+                "Standard ukulele: floor to ceiling A–E–C–G. The lower right peg is A and the upper right peg is G.")
+            : T("Ukulele z zamienionymi G i A: od podłogi G–E–C–A. Dolne prawe pokrętło to G, a górne prawe to A.",
+                "Ukulele with G and A swapped: floor to ceiling G–E–C–A. The lower right peg is G and the upper right peg is A.");
+        return layout + " " + T(
+            "Trzymaj pudło po prawej, a główkę po lewej. Dolne lewe pokrętło to E, górne lewe to C. Na pokazanym ukulele, patrząc na pokrętło od zewnątrz, aby podwyższyć dźwięk, kręć dolnymi zgodnie z ruchem wskazówek zegara, a górnymi przeciwnie. Aby obniżyć dźwięk, odwróć kierunek. Sprawdź reakcję struny po małym ruchu. Graj jedną pustą strunę naraz.",
+            "Hold the body to the right and the headstock to the left. The lower left peg is E and the upper left peg is C. On the ukulele shown, looking at each knob from the outside, turn the lower knobs clockwise and the upper knobs counterclockwise to raise pitch. Reverse the direction to lower the pitch. Check what the string does after a small turn. Play one open string at a time.");
+    }
+
     private async void ReadGuidanceBeforeFork()
     {
         int epoch = ++_guidanceEpoch;

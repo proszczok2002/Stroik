@@ -1,4 +1,11 @@
-# Stroik 1.26 — Anleitung
+# Stroik 1.28
+
+- In der Tonliste geht Strg+Pfeil hoch eine Oktave tiefer, Strg+Pfeil runter eine höher. I oder S wählt den nächsten Kreuzton, mit Umschalt den vorherigen.
+- Die klassische Ansicht zeigt kurze Tonnamen und weniger Bedienelemente. Die Einsteigeransicht behält Oktavliste, Tastenbeschreibung und Schaltflächen für Alt+N und Strg+Umschalt+N. Das Frequenzfeld erläutert die direkte Eingabe, etwa 435.
+- Der visuelle Modus zeigt Saiten und Mechaniken für Ukulele, Gitarre, Bass und Violine. Beide Ukulelenstimmungen zeigen die Drehrichtung für den abgebildeten Kopf. Saite und Mechanik verwenden dieselben Farben wie die Klaviertasten.
+- Die Einsteigerhilfe erläutert Stimmwirbel bei Klavier und Flügel sowie die Mechaniken der abgebildeten Ukulele.
+
+## Stroik 1.27
 
 - Neue Profile starten im Lautsprecher-Hybridmodus. Ein aufsteigender Klavierplan beginnt bei A0. Bestehende Einstellungen bleiben erhalten.
 - Ansagen können Cent, Hertz oder beide Einheiten in beliebiger Reihenfolge enthalten. An jeder fünften Position lässt sich eine Quinte prüfen.

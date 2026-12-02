@@ -2,7 +2,8 @@
 
 Supported codes: `pl`, `en`, `de`, `ru`, `fr`, `es`. Existing PL/EN strings are
 the source. The four UTF-8 `locales/{code}.json` files map English templates to
-translations shared by Windows and Android. Note/octave names have dedicated
+translations shared by Windows and Android. Use `locales/windows/{code}.json`
+for Windows-only additions so the Android catalogue stays unchanged. Note/octave names have dedicated
 musical conventions in `NoteCatalog.cs` and Android `Model.java`.
 
 After changing source strings, run from the repository root:

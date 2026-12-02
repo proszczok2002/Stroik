@@ -23,6 +23,10 @@ internal static class UiLanguages
             {
                 using var source = typeof(UiLanguages).Assembly.GetManifestResourceStream("Stroik.locale." + code + ".json");
                 table = source is null ? new() : JsonSerializer.Deserialize<Dictionary<string, string>>(source)!;
+                using var windows = typeof(UiLanguages).Assembly.GetManifestResourceStream("Stroik.windows-locale." + code + ".json");
+                if (windows is not null)
+                    foreach (var (key, translation) in JsonSerializer.Deserialize<Dictionary<string, string>>(windows)!)
+                        table[key] = translation;
                 Tables[code] = table;
             }
             return table;

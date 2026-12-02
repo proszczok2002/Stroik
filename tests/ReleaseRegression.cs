@@ -76,6 +76,10 @@ internal static class ReleaseRegression
                 foreach (int expected in new[] {62,64,65,67,69,71,72}) Key(Keys.Down, expected);
                 foreach (int expected in new[] {71,69,67,65,64,62,60}) Key(Keys.Up, expected);
                 Key(Keys.Right, 61); Key(Keys.Right, 63); Key(Keys.Left, 61); Key(Keys.Up, 60);
+                Key(Keys.Up, 48, Keys.Control);
+                Key(Keys.Down, 60, Keys.Control);
+                Key(Keys.I, 61); Key(Keys.S, 63); Key(Keys.S, 61, Keys.Shift); Key(Keys.I, 56, Keys.Shift);
+                Key(Keys.Down, 57); Key(Keys.Down, 59); Key(Keys.Down, 60);
                 target.DroppedDown = false;
                 // The explicit ascending plan includes every chromatic note; arrows choose white keys separately.
                 for (int expected = 61; expected <= 72; expected++)
@@ -85,14 +89,15 @@ internal static class ReleaseRegression
                     CheckTone(expected);
                 }
 
-                void Key(Keys key, int expected)
+                void Key(Keys key, int expected, Keys modifiers = Keys.None)
                 {
+                    if (target.DroppedDown != open) throw new Exception($"Dropdown state changed before {modifiers}+{key} (expected open={open}).");
                     var message = Message.Create(window, 0x100, (IntPtr)key, IntPtr.Zero);
-                    if (!Field<NoteKeyFilter>(form, "_noteKeyFilter").FilterKey(ref message, Keys.None)) throw new Exception($"Native arrow {key} was not handled (open={open}).");
+                    if (!Field<NoteKeyFilter>(form, "_noteKeyFilter").FilterKey(ref message, modifiers)) throw new Exception($"Native key {modifiers}+{key} was not handled (open={open}).");
+                    if (target.DroppedDown != open) throw new Exception($"Key {modifiers}+{key} changed dropdown state (expected open={open}).");
                     CheckTone(expected);
-                    string spoken = NoteCatalog.Spoken(expected, english) + ": " + KeyboardGuide.Position(expected, english);
-                    if (target.AccessibleDescription != spoken) throw new Exception("Missing selected-note position description.");
-                    if (target.DroppedDown != open) throw new Exception("Arrow changed dropdown state.");
+                    if (target.AccessibilityObject.Value != KeyboardGuide.Describe(expected, english)
+                        || !string.IsNullOrEmpty(target.AccessibleDescription)) throw new Exception("Selected note must be the single accessible value.");
                 }
                 void CheckTone(int expected)
                 {
@@ -117,9 +122,8 @@ internal static class ReleaseRegression
                     throw new Exception("Piano description visibility does not match the view.");
                 Call(form, "SelectTarget", 61);
                 Call(form, "AnnounceTarget");
-                string expected = NoteCatalog.Spoken(61, english);
-                if (view == TunerView.Beginner) expected += ": " + KeyboardGuide.Position(61, english);
-                if (target.AccessibleDescription != expected)
+                string expected = view == TunerView.Beginner ? KeyboardGuide.Describe(61, english) : NoteCatalog.Spoken(61, english);
+                if (target.AccessibilityObject.Value != expected || !string.IsNullOrEmpty(target.AccessibleDescription))
                     throw new Exception("Wrong classic/beginner target announcement.");
             }
             foreach (Consonance kind in new[] {Consonance.Fifth, Consonance.Octave})
@@ -138,11 +142,14 @@ internal static class ReleaseRegression
             }
             var unrelated = Message.Create(Field<ComboBox>(form, "_method").Handle, 0x100, (IntPtr)Keys.Down, IntPtr.Zero);
             if (Application.FilterMessage(ref unrelated)) throw new Exception("Note navigation intercepted another control.");
-            var modified = Message.Create(target.Handle, 0x100, (IntPtr)Keys.Down, IntPtr.Zero);
-            Call(form, "SelectTarget", 60);
-            if (!Field<NoteKeyFilter>(form, "_noteKeyFilter").FilterKey(ref modified, Keys.Control)
-                || Field<int>(form, "_targetMidi") != 48)
-                throw new Exception("Ctrl+Down did not move an octave from the native note list.");
+            foreach ((int midi, Keys arrow) in new[] { (22, Keys.Up), (107, Keys.Down) })
+            {
+                var modified = Message.Create(target.Handle, 0x100, (IntPtr)arrow, IntPtr.Zero);
+                Call(form, "SelectTarget", midi);
+                if (!Field<NoteKeyFilter>(form, "_noteKeyFilter").FilterKey(ref modified, Keys.Control)
+                    || Field<int>(form, "_targetMidi") != midi)
+                    throw new Exception("Octave shortcut changed the pitch class at the range limit.");
+            }
         }
         finally { target.DroppedDown = false; Call(form, "ApplySettings", saved); }
         Console.WriteLine("Native note-list arrows, PL/EN, open/closed, manual/automatic fork, ascending wave frequencies and interval bounds: OK");
@@ -154,8 +161,11 @@ internal static class ReleaseRegression
         foreach (InstrumentKind instrument in Enum.GetValues<InstrumentKind>())
         {
             Call(form, "ApplySettings", new Preferences {English=english, Instrument=instrument, View=TunerView.Classic, AutomaticUpdates=false, VisualMode=true, VoiceInVisualMode=false});
-            foreach (string name in new[] {"_beginnerHint","_playingHelp","_concertHelp","_orderHelp","_guideText","_noteHelp","_forkHelp","_strikeHelp"})
+            foreach (string name in new[] {"_beginnerHint","_playingHelp","_concertHelp","_orderHelp","_noteHelp","_forkHelp","_strikeHelp","_octave","_previous","_next"})
                 if (Field<Control>(form,name).Visible) throw new Exception("Classic view exposes guidance: "+name);
+            if(Field<KeyboardDiagram>(form,"_keyboard").Visible==InstrumentCatalog.HasStrings(instrument)
+                || Field<StringDiagram>(form,"_stringDiagram").Visible!=InstrumentCatalog.HasStrings(instrument))
+                throw new Exception("Visual diagram does not match the selected instrument.");
             if (Field<Label>(form,"_concertTitle").Text.Contains("440")) throw new Exception("Classic reference still says standard 440.");
             foreach (TuningMethod method in new[] {TuningMethod.HybridSpeakers,TuningMethod.HybridHeadphones})
             {
@@ -166,6 +176,12 @@ internal static class ReleaseRegression
             foreach(object item in Field<ComboBox>(form,"_method").Items)
                 if(item.ToString()!.Contains('?')) throw new Exception("Corrupt hybrid label.");
         }
+        Call(form,"ApplySettings",new Preferences {View=TunerView.Beginner,VisualMode=false,AutomaticUpdates=false});
+        if (!Field<Button>(form,"_previous").Visible || !Field<Button>(form,"_next").Visible
+            || !Field<Button>(form,"_previous").AccessibleName!.Contains("Ctrl+Shift+N")
+            || !Field<Button>(form,"_next").AccessibleName!.Contains("Alt+N"))
+            throw new Exception("Beginner navigation buttons or their shortcuts are missing.");
+        CheckStringDiagrams();
         Call(form,"ApplySettings",new Preferences {TargetMidi=60, PlanAnchorMidi=60, AutomaticUpdates=false, VisualMode=true, VoiceInVisualMode=false});
         foreach(Keys modifier in new[] {Keys.Alt,Keys.Control})
         {
@@ -219,6 +235,42 @@ internal static class ReleaseRegression
         }
         }
         Console.WriteLine("Classic guidance, hybrid controls, UTF-8 labels, reverse shortcuts, numeric entry and key colors: OK");
+    }
+
+    private static void CheckStringDiagrams()
+    {
+        using var diagram = new StringDiagram { Size = new(490, 178) };
+        using var bitmap = new System.Drawing.Bitmap(diagram.Width, diagram.Height);
+        foreach (InstrumentKind instrument in Enum.GetValues<InstrumentKind>().Where(InstrumentCatalog.HasStrings))
+        foreach (UkuleleTuning tuning in Enum.GetValues<UkuleleTuning>())
+        {
+            IReadOnlyList<OpenString> strings = InstrumentCatalog.Strings(instrument, tuning);
+            for (int i = 0; i < strings.Count; i++)
+            {
+                var peg = StringDiagram.PegPosition(instrument, i, strings.Count);
+                if (instrument == InstrumentKind.Ukulele &&
+                    (peg.X != (i is 0 or 3 ? 136 : 74) || peg.Y != (i < 2 ? 43 : 109) ||
+                    StringDiagram.UkuleleTurnClockwise(strings[i].Number, true) != (i >= 2) ||
+                    StringDiagram.UkuleleTurnClockwise(strings[i].Number, false) != (i < 2)))
+                    throw new Exception("Ukulele peg does not match the physical string layout.");
+                diagram.Configure(instrument, tuning, strings[i].Midi, "pl");
+                foreach ((double? cents, System.Drawing.Color color) in new[]
+                {
+                    ((double?)null, System.Drawing.Color.DeepSkyBlue),
+                    ((double?)0, System.Drawing.Color.ForestGreen),
+                    ((double?)-10, System.Drawing.Color.Firebrick),
+                    ((double?)10, System.Drawing.Color.Firebrick)
+                })
+                {
+                    diagram.SetReading(strings[i].Midi, cents, 5);
+                    diagram.DrawToBitmap(bitmap, new System.Drawing.Rectangle(System.Drawing.Point.Empty, bitmap.Size));
+                    int stringY = (int)(76 + (i - (strings.Count - 1) / 2f) * 6);
+                    if (bitmap.GetPixel((int)peg.X, (int)peg.Y).ToArgb() != color.ToArgb()
+                        || bitmap.GetPixel(247, stringY).ToArgb() != color.ToArgb())
+                        throw new Exception($"A rendered peg or string was not highlighted: {instrument}, {tuning}, {strings[i]}.");
+                }
+            }
+        }
     }
     [DllImport("user32.dll", EntryPoint="SendMessageW")]
     private static extern IntPtr SendCharacter(IntPtr window,uint message,IntPtr key,IntPtr data);

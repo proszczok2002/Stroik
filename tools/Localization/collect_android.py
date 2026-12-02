@@ -41,6 +41,7 @@ for name in ['Polish','English']:
 base.update(zip(arrays[1],arrays[0]))
 (root/'locales/source.json').write_text(json.dumps(base,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
 existing=json.loads((root/'locales/de.json').read_text(encoding='utf-8'))
+existing.update(json.loads((root/'locales/windows/de.json').read_text(encoding='utf-8')))
 missing=[s for s in base if s not in existing]
 for i,key in enumerate(missing):print(i,key.replace('\n','\\n'))
 print('Android pairs:',len(pairs),'Total:',len(base),'Missing:',len(missing))

@@ -107,10 +107,13 @@ internal static class CurrentReleaseChecks
                     pause.Text="2";typeof(EditableNumber).GetMethod("OnKeyDown",Hidden)!.Invoke(pause,new object[]{new KeyEventArgs(Keys.Enter)});
                     if(pause.Value!=2)throw new Exception("Hybrid pause numeric entry");
                     if(Get<ComboBox>(form,"_language").Items.Count!=6)throw new Exception("Six languages missing");
-                    if(Get<ComboBox>(form,"_target").SelectedItem!.ToString()!.Contains(KeyboardGuide.Position(roundtrip.TargetMidi,code))!=(view==TunerView.Beginner))throw new Exception("Classic description leak: "+code);
+                    var target=Get<ComboBox>(form,"_target");
+                    if(target.SelectedItem!.ToString()!.Contains(KeyboardGuide.Position(roundtrip.TargetMidi,code))!=(view==TunerView.Beginner)
+                        || !string.IsNullOrEmpty(target.AccessibleDescription))throw new Exception("Duplicated or missing target description: "+code);
                     var input=Get<EditableNumber>(form,"_concertA");
                     if(input.AccessibilityObject.Role!=AccessibleRole.Text || input.Controls.Count!=0 || input.AccessibilityObject.Value!=input.Text)throw new Exception("Numeric input duplicates its value or spin role");
                     if(string.IsNullOrEmpty(input.AccessibleDescription)!=(view==TunerView.Classic))throw new Exception("Arrow hint view mismatch");
+                    if(view==TunerView.Beginner && !input.AccessibleDescription!.Contains("435"))throw new Exception("Missing frequency entry example: "+code);
                     input.Text="4";
                     _=input.Value;
                     if(input.Text!="4")throw new Exception("Reading a numeric value rewrites partially typed input");
@@ -166,7 +169,7 @@ internal static class CurrentReleaseChecks
             Call(form, "NavigateTargetKey", Keys.D4);
             if (((Preferences)Call(form, "ReadSettings")!).TargetMidi != 60) throw new Exception("C4 note jump");
             Call(form, "NavigateTargetKey", Keys.Control | Keys.Up);
-            if (((Preferences)Call(form, "ReadSettings")!).TargetMidi != 72) throw new Exception("Ctrl+Up octave jump");
+            if (((Preferences)Call(form, "ReadSettings")!).TargetMidi != 48) throw new Exception("Ctrl+Up octave jump");
             Console.WriteLine("Short acoustic impulses, factory preset, C4 and octave navigation: OK");
             var cycle=new PracticeCycle();cycle.Result(at,13);cycle.Speech(at.AddSeconds(20),13);
             if(cycle.NeedsFork(at.AddSeconds(32)) || !cycle.NeedsFork(at.AddSeconds(33)))throw new Exception("Hybrid fails to wait after speech completion");

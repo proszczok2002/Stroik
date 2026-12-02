@@ -1,4 +1,11 @@
-# Stroik 1.26
+# Stroik 1.28
+
+- In the note list, Ctrl+Up moves down an octave and Ctrl+Down moves up. I or S selects the next sharp note. Hold Shift to go to the previous one.
+- Classic shows a short note name and fewer controls. Beginner retains the octave list, piano key positions, and buttons for Alt+N and Ctrl+Shift+N. The frequency field explains direct entry, for example 435.
+- Visual mode shows strings and pegs for ukulele, guitar, bass and violin. Both ukulele tunings show which way to turn on the illustrated headstock. The active string and peg use the same colours as piano keys.
+- Beginner guidance now covers the tuning pin layout on upright and grand pianos and the illustrated ukulele peg layout.
+
+## Stroik 1.27
 
 - New profiles start in speaker hybrid. An ascending piano plan starts at A0. Stroik keeps existing settings.
 - Choose cents, hertz, or both in either order for announcements. You can check a fifth at every fifth position in the tuning plan.
@@ -67,9 +74,9 @@ An equal-tempered fifth may correctly have slow beats. Piano partials are inharm
 
 ## Views and notes
 
-**Strikes that are too weak or too strong can cause inaccurate readings.** Play evenly and avoid microphone clipping. Beginner view also includes this advice. Since 1.13 the octave list is always visible in piano and chromatic modes, in both views. Open-string presets retain their instrument note lists; switch to chromatic mode for other octaves.
+**Strikes that are too weak or too strong can cause inaccurate readings.** Play evenly and avoid microphone clipping. Beginner view also includes this advice. The separate octave list for piano and chromatic modes is available in Beginner view. Open-string presets retain their instrument note lists; switch to chromatic mode for other octaves.
 
-**Beginner view** provides guidance for the selected instrument. **Classic view** uses a compact layout. Tab and Shift+Tab move between controls. Piano and chromatic modes have an octave selector and the full note list: arrows cross octave boundaries, and **I** or **S** selects the next sharp note. For string instruments, arrows move through open strings and the octave selector is hidden.
+**Beginner view** provides guidance for the selected instrument. **Classic view** uses a compact layout. Tab and Shift+Tab move between controls. Piano and chromatic modes have the full note list in both views. In the list, **Ctrl+Up** goes down an octave and **Ctrl+Down** goes up. **I** or **S** selects the next sharp note, and holding **Shift** selects the previous one. For string instruments, arrows move through open strings and the octave selector is hidden.
 
 Piano and chromatic modes cover the 88-key piano range, A0–C8. The defaults are **piano and A0**. Microphone measurement at the extremes depends heavily on hardware and harmonics; synthetic tones have been tested, not every real instrument.
 

@@ -1,4 +1,11 @@
-# Stroik 1.26 — Guía
+# Stroik 1.28
+
+- En la lista de notas, Ctrl+Arriba baja una octava y Ctrl+Abajo sube. I o S elige la siguiente nota sostenida, con Mayús elige la anterior.
+- La vista clásica muestra el nombre breve de la nota y menos controles. La vista para principiantes conserva la lista de octavas, la posición de las teclas y los botones Alt+N y Ctrl+Mayús+N. El campo de frecuencia incluye un ejemplo de escritura directa, 435.
+- El modo visual muestra las cuerdas y clavijas del ukelele, guitarra, bajo y violín. Para las dos afinaciones de ukelele indica el sentido de giro en el clavijero del dibujo. La cuerda y su clavija usan los colores del teclado.
+- La ayuda para principiantes explica la ubicación de las clavijas en pianos verticales y de cola y en el ukelele del esquema.
+
+## Stroik 1.27
 
 - Los perfiles nuevos arrancan en el modo híbrido con altavoces. Un plan ascendente de piano empieza en A0. Stroik conserva los ajustes guardados.
 - Elige cents, hercios o ambas unidades en el orden deseado. Puedes comprobar una quinta en cada quinta posición del plan.

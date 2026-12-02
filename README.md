@@ -1,4 +1,11 @@
-# Stroik 1.26
+# Stroik 1.28
+
+- Na liście nut Ctrl+góra wybiera oktawę niżej, a Ctrl+dół oktawę wyżej. I lub S wybiera kolejny dźwięk z krzyżykiem, a z Shiftem wraca do poprzedniego.
+- Widok klasyczny podaje krótką nazwę nuty i ma mniej kontrolek. Początkujący nadal mają listę oktaw, opis położenia klawisza oraz przyciski Alt+N i Ctrl+Shift+N. Pole częstotliwości podpowiada, że można wpisać np. 435.
+- Tryb graficzny rysuje struny i pokrętła ukulele, gitary, basu oraz skrzypiec. Dla obu strojów ukulele pokazuje kierunek obrotu zgodny z opisanym układem. Podświetlenie struny i pokrętła używa kolorów klawiatury.
+- Rozszerzono wskazówki dla początkujących o położenie kołków w pianinie i fortepianie oraz opis pokręteł ukulele.
+
+## Stroik 1.27
 
 - Nowe profile zaczynają od hybrydy głośnikowej. Rosnący plan pianina zaczyna się od A subkontra (A0). Stroik zachowuje zapisane ustawienia.
 - W ustawieniach wybierz komunikaty w centach, hercach lub w obu jednostkach w wybranej kolejności. Co piąta pozycja planu może uruchamiać kontrolę kwinty.
@@ -67,9 +74,9 @@ Kwinta równomiernie temperowana może prawidłowo dawać wolne dudnienia; piani
 
 ## Widoki i dźwięki
 
-**Zbyt słabe lub zbyt mocne uderzenia mogą powodować przekłamane odczyty.** Graj równomiernie i unikaj przesterowania mikrofonu. Ta wskazówka jest również w widoku dla początkujących. Od 1.13 lista oktaw jest stale widoczna w pianinie i trybie chromatycznym, zarówno w widoku klasycznym, jak i dla początkujących. Dla pustych strun użyj gotowej listy instrumentu; do innych oktaw przełącz na tryb chromatyczny.
+**Zbyt słabe lub zbyt mocne uderzenia mogą powodować przekłamane odczyty.** Graj równomiernie i unikaj przesterowania mikrofonu. Ta wskazówka jest również w widoku dla początkujących. Osobna lista oktaw dla pianina i trybu chromatycznego jest dostępna w widoku dla początkujących. Dla pustych strun użyj gotowej listy instrumentu; do innych oktaw przełącz na tryb chromatyczny.
 
-**Widok dla początkujących** pokazuje wskazówki właściwe dla wybranego instrumentu. **Widok klasyczny** zachowuje zwięzły układ. Tab przechodzi do następnej kontrolki, Shift+Tab wraca do poprzedniej. Przy pianinie i w trybie chromatycznym dostępny jest wybór oktawy oraz pełna lista dźwięków; strzałki przechodzą przez granice oktaw, a **I** lub **S** wybiera kolejny dźwięk z krzyżykiem. Przy instrumentach strunowych strzałki przechodzą po pustych strunach, a wybór oktawy jest ukryty.
+**Widok dla początkujących** pokazuje wskazówki właściwe dla wybranego instrumentu. **Widok klasyczny** zachowuje zwięzły układ. Tab przechodzi do następnej kontrolki, Shift+Tab wraca do poprzedniej. Przy pianinie i w trybie chromatycznym oba widoki mają pełną listę dźwięków. Na liście **Ctrl+góra** cofa o oktawę, **Ctrl+dół** przechodzi o oktawę wyżej. **I** lub **S** wybiera kolejny dźwięk z krzyżykiem, a z **Shift** poprzedni. Przy instrumentach strunowych strzałki przechodzą po pustych strunach, a wybór oktawy jest ukryty.
 
 Pianino i tryb chromatyczny obejmują 88 dźwięków od A subkontra do c pięciokreślnego. Domyślnie wybrane jest **pianino i A subkontra** (A0). Przy wysokich i bardzo niskich dźwiękach wynik mikrofonu zależy szczególnie od sprzętu i harmonicznych; sprawdzono tony syntetyczne, nie każdy instrument.
 

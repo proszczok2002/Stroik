@@ -1,5 +1,21 @@
 # Changelog / Historia zmian
 
+## 1.0.28 (Windows)
+
+PL
+
+- Na liście nut Ctrl+góra wybiera oktawę niżej, a Ctrl+dół oktawę wyżej. I lub S wybiera kolejny dźwięk z krzyżykiem, a z Shiftem wraca do poprzedniego.
+- Widok klasyczny podaje krótką nazwę nuty i ma mniej kontrolek. Początkujący nadal mają listę oktaw, opis położenia klawisza oraz przyciski Alt+N i Ctrl+Shift+N. Pole częstotliwości podpowiada, że można wpisać np. 435.
+- Tryb graficzny rysuje struny i pokrętła ukulele, gitary, basu oraz skrzypiec. Dla obu strojów ukulele pokazuje kierunek obrotu zgodny z opisanym układem. Podświetlenie struny i pokrętła używa kolorów klawiatury.
+- Rozszerzono wskazówki dla początkujących o położenie kołków w pianinie i fortepianie oraz opis pokręteł ukulele.
+
+EN
+
+- In the note list, Ctrl+Up moves down an octave and Ctrl+Down moves up. I or S selects the next sharp note. Hold Shift to go to the previous one.
+- Classic shows a short note name and fewer controls. Beginner retains the octave list, piano key positions, and buttons for Alt+N and Ctrl+Shift+N. The frequency field explains direct entry, for example 435.
+- Visual mode shows strings and pegs for ukulele, guitar, bass and violin. Both ukulele tunings show which way to turn on the illustrated headstock. The active string and peg use the same colours as piano keys.
+- Beginner guidance now covers the tuning pin layout on upright and grand pianos and the illustrated ukulele peg layout.
+
 ## 1.27
 
 - Nowe profile zaczynają od hybrydy głośnikowej. Rosnący plan pianina zaczyna się od A subkontra (A0). Stroik zachowuje zapisane ustawienia.

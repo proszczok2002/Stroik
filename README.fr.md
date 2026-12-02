@@ -1,4 +1,11 @@
-# Stroik 1.26 — Guide
+# Stroik 1.28
+
+- Dans la liste des notes, Ctrl+Haut descend d’une octave et Ctrl+Bas monte. I ou S choisit la note diésée suivante, avec Maj la précédente.
+- La vue classique affiche un nom de note court et moins de commandes. La vue débutant garde la liste des octaves, la position des touches et les boutons Alt+N et Ctrl+Maj+N. Le champ de fréquence donne un exemple de saisie directe, 435.
+- Le mode visuel affiche les cordes et mécaniques de l’ukulélé, de la guitare, de la basse et du violon. Les deux accords d’ukulélé indiquent le sens de rotation sur la tête représentée. La corde et sa mécanique reprennent les couleurs du clavier.
+- L’aide explique aussi où trouver les chevilles du piano droit et du piano à queue et les mécaniques de l’ukulélé représenté.
+
+## Stroik 1.27
 
 - Les nouveaux profils démarrent en mode hybride avec haut-parleurs. Un plan de piano ascendant commence à A0. Stroik conserve les réglages précédents.
 - Choisissez les cents, les hertz ou les deux dans l’ordre voulu. La quinte peut être vérifiée à chaque cinquième position du plan.

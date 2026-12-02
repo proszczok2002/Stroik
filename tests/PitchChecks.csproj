@@ -13,6 +13,7 @@
     <Compile Include="../NvdaReader.cs" Link="NvdaReader.cs" />
     <Compile Include="../UiLanguages.cs" Link="UiLanguages.cs" />
     <EmbeddedResource Include="../locales/*.json" Exclude="../locales/source*.json" LogicalName="Stroik.locale.%(Filename).json" />
+    <EmbeddedResource Include="../locales/windows/*.json" LogicalName="Stroik.windows-locale.%(Filename).json" />
     <Compile Include="../TunerForm.Guidance.cs" Link="TunerForm.Guidance.cs" />
     <EmbeddedResource Include="../vendor/nvda/nvdaControllerClient.dll" LogicalName="Stroik.nvdaControllerClient.dll" />
     <Compile Include="../SpeechOutput.cs" Link="SpeechOutput.cs" />

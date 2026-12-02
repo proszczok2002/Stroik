@@ -7,7 +7,7 @@
     <Nullable>enable</Nullable>
     <AssemblyName>Stroik</AssemblyName>
     <RootNamespace>Stroik</RootNamespace>
-    <Version>1.0.27</Version>
+    <Version>1.0.28</Version>
     <Product>Stroik</Product>
     <Authors>Proszczok</Authors>
     <Description>Accessible instrument tuner for blind and visually impaired musicians / Dostępny stroiciel instrumentów dla osób niewidomych i słabowidzących.</Description>
@@ -25,5 +25,6 @@
     <EmbeddedResource Include="RELEASE_NOTES.md" LogicalName="Stroik.RELEASE_NOTES.md" />
     <EmbeddedResource Include="vendor/nvda/nvdaControllerClient.dll" LogicalName="Stroik.nvdaControllerClient.dll" />
     <EmbeddedResource Include="locales/*.json" Exclude="locales/source*.json" LogicalName="Stroik.locale.%(Filename).json" />
+    <EmbeddedResource Include="locales/windows/*.json" LogicalName="Stroik.windows-locale.%(Filename).json" />
   </ItemGroup>
 </Project>

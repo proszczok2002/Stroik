@@ -623,8 +623,8 @@ var uiThread = new Thread(() =>
         {
             applySettings.Invoke(form, [new Preferences { Method = TuningMethod.Electronic, View = mode,
                 AutomaticUpdates = false, UpdateMinutes = 17, Instrument = InstrumentKind.Piano, TargetMidi = 60 }]);
-            if (!octave.Visible || octave.Items.Count != 9 || updateTimer.Enabled || updateMinutes.Value != 17 || updateMinutes.Enabled)
-                throw new Exception("Lista oktaw jest ukryta lub wyłączenie aktualizacji nie działa.");
+            if (octave.Visible != (mode == TunerView.Beginner) || octave.Items.Count != 9 || updateTimer.Enabled || updateMinutes.Value != 17 || updateMinutes.Enabled)
+                throw new Exception("Widoczność listy oktaw lub wyłączenie aktualizacji nie działa.");
         }
         consonance.SelectedIndex = 1;
         var receivePair = typeof(TunerForm).GetMethod("ReceiveIntervalNote", flags)!;

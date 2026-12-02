@@ -80,19 +80,30 @@ internal sealed class PitchMeter : Control
     }
 }
 
-internal sealed class KeyboardDiagram : Control
+internal abstract class TuningDiagram : Control
+{
+    protected double? Cents { get; set; }
+    protected double Tolerance { get; set; } = 5;
+    internal Color Highlight => Cents is double value
+        ? Math.Abs(value) <= Tolerance ? Color.ForestGreen : Color.Firebrick
+        : Color.DeepSkyBlue;
+
+    protected TuningDiagram()
+    {
+        DoubleBuffered = true;
+        TabStop = false;
+        AccessibleRole = AccessibleRole.Graphic;
+    }
+}
+
+internal sealed class KeyboardDiagram : TuningDiagram
 {
     private int _midi = NoteCatalog.DefaultMidi;
-    private double? _cents;
-    private double _tolerance = 5;
-    internal Color Highlight => _cents is double value ? Math.Abs(value) <= _tolerance ? Color.ForestGreen : Color.Firebrick : Color.DeepSkyBlue;
-    internal void SetReading(double? cents, double tolerance) { _cents = cents; _tolerance = tolerance; Invalidate(); }
+    internal void SetReading(double? cents, double tolerance) { Cents = cents; Tolerance = tolerance; Invalidate(); }
     internal KeyboardDiagram()
     {
         Height = 110;
         MinimumSize = new Size(220, 110);
-        DoubleBuffered = true;
-        TabStop = false;
     }
 
     internal void SelectNote(int midi)
@@ -138,4 +149,169 @@ internal sealed class KeyboardDiagram : Control
                     e.Graphics.FillEllipse(dot, x + width / 2 - 5, top + 21, 10, 10);
             }
     }
+}
+
+internal sealed class StringDiagram : TuningDiagram
+{
+    private const float CanvasWidth = 490, CanvasHeight = 178;
+    private InstrumentKind _instrument;
+    private UkuleleTuning _ukulele;
+    private int _midi = -1;
+    private string _language = "pl";
+
+    internal StringDiagram()
+    {
+        Height = 178;
+        MinimumSize = new Size(220, 178);
+    }
+
+    internal void Configure(InstrumentKind instrument, UkuleleTuning ukulele, int target, string language)
+    {
+        _instrument = instrument;
+        _ukulele = ukulele;
+        _language = language;
+        _midi = target;
+        Invalidate();
+    }
+
+    internal void SetReading(int target, double? cents, double tolerance)
+    {
+        _midi = target;
+        Cents = cents;
+        Tolerance = tolerance;
+        Invalidate();
+    }
+
+    // Positions are indexed from ceiling to floor, like InstrumentCatalog.Strings.
+    // Swapping G and A changes their pitches, not the physical string-to-peg connection.
+    internal static PointF PegPosition(InstrumentKind instrument, int index, int count) => instrument switch
+    {
+        InstrumentKind.Ukulele or InstrumentKind.Violin =>
+            new(index is 0 or 3 ? 136 : 74, index < 2 ? 43 : 109),
+        InstrumentKind.Bass => new(151 - index * 36, 43),
+        _ => new(150 - Math.Min(index, count - 1 - index) * 40, index < count / 2 ? 43 : 109)
+    };
+
+    internal static bool UkuleleTurnClockwise(int stringNumber, bool raisePitch) => (stringNumber <= 2) == raisePitch;
+
+    protected override void OnPaint(PaintEventArgs e)
+    {
+        base.OnPaint(e);
+        IReadOnlyList<OpenString> strings = InstrumentCatalog.Strings(_instrument, _ukulele);
+        if (strings.Count == 0) return;
+        Graphics g = e.Graphics;
+        float scale = Math.Min(Width / CanvasWidth, Height / CanvasHeight);
+        g.TranslateTransform((Width - CanvasWidth * scale) / 2, (Height - CanvasHeight * scale) / 2);
+        g.ScaleTransform(scale, scale);
+        g.SmoothingMode = SmoothingMode.AntiAlias;
+        using var surface = new SolidBrush(Color.FromArgb(224, 192, 154));
+        using var edge = new Pen(Color.FromArgb(97, 72, 54), 1.5f);
+        using var fret = new Pen(Color.FromArgb(166, 126, 91));
+        using var label = new SolidBrush(ForeColor);
+        using var centered = new StringFormat { Alignment = StringAlignment.Center, LineAlignment = StringAlignment.Center };
+        using var font = new Font(Font.FontFamily, 12, GraphicsUnit.Pixel);
+        DrawInstrument(g, surface, edge, fret);
+
+        int selected = -1;
+        for (int i = 0; i < strings.Count; i++)
+        {
+            if (strings[i].Midi == _midi) selected = i;
+            DrawStringAndPeg(i, false);
+        }
+        if (selected >= 0)
+        {
+            DrawStringAndPeg(selected, true);
+            OpenString active = strings[selected];
+            string note = NoteCatalog.Spoken(active.Midi, _language);
+            string instruction;
+            if (Cents is double cents && Math.Abs(cents) > Tolerance)
+            {
+                bool raise = cents < 0;
+                instruction = raise ? T("Podwyższ dźwięk", "Raise the pitch") : T("Obniż dźwięk", "Lower the pitch");
+                if (_instrument == InstrumentKind.Ukulele)
+                {
+                    bool clockwise = UkuleleTurnClockwise(active.Number, raise);
+                    instruction += " · " + (clockwise
+                        ? T("zgodnie z ruchem wskazówek zegara", "clockwise")
+                        : T("przeciwnie do ruchu wskazówek zegara", "counterclockwise"));
+                    PointF peg = PegPosition(_instrument, selected, strings.Count);
+                    DrawTurnArrow(g, peg, clockwise);
+                }
+            }
+            else if (Cents.HasValue) instruction = T("Dobrze", "In tune");
+            else instruction = T("Zagraj tę strunę", "Play this string");
+
+            g.DrawString(UiLanguages.Format(_language, $"Struna {active.Number}", $"String {active.Number}") +
+                " · " + note + " · " + instruction, font, label, new RectangleF(0, 149, CanvasWidth, 28), centered);
+        }
+        else
+            g.DrawString(T("Zagraj pustą strunę", "Play an open string"), font, label,
+                new RectangleF(0, 149, CanvasWidth, 28), centered);
+
+        void DrawStringAndPeg(int index, bool active)
+        {
+            OpenString open = strings[index];
+            PointF peg = PegPosition(_instrument, index, strings.Count);
+            bool upperPeg = peg.Y < 76;
+            Color color = active ? Highlight : Color.FromArgb(80, 63, 53);
+            using var line = new Pen(color, active ? 3f : 1f);
+            using var pegBrush = new SolidBrush(active ? color : Color.FromArgb(155, 123, 94));
+            float y = 76 + (index - (strings.Count - 1) / 2f) * 6;
+            g.DrawLines(line, [peg, new PointF(182, y), new PointF(415, y)]);
+            g.FillEllipse(pegBrush, peg.X - 7, peg.Y - 6, 14, 12);
+            g.DrawEllipse(edge, peg.X - 7, peg.Y - 6, 14, 12);
+            string pitch = NoteCatalog.Pitch(open.Midi % 12, _language);
+            g.DrawString(open.Number + " " + pitch, font, label,
+                new RectangleF(peg.X - 30, upperPeg ? 7 : 124, 60, 19), centered);
+        }
+    }
+
+    private void DrawInstrument(Graphics g, Brush surface, Pen edge, Pen fret)
+    {
+        PointF[] neck = [new(30, 48), new(157, 50), new(185, 59), new(292, 55),
+            new(292, 97), new(185, 93), new(157, 102), new(30, 104)];
+        g.FillPolygon(surface, neck);
+        g.DrawPolygon(edge, neck);
+        using var detail = new SolidBrush(edge.Color);
+        using var body = new GraphicsPath();
+        bool violin = _instrument == InstrumentKind.Violin;
+        float waist = violin ? 67 : _instrument == InstrumentKind.Bass ? 62 : 54;
+        body.StartFigure();
+        body.AddBezier(273, 76, 268, 28, 311, 16, 337, 38);
+        body.AddBezier(337, 38, 365, waist, 366, 20, 408, 18);
+        body.AddBezier(408, 18, 497, 10, 499, 142, 408, 134);
+        body.AddBezier(408, 134, 366, 132, 365, 152 - waist, 337, 114);
+        body.AddBezier(337, 114, 311, 136, 268, 124, 273, 76);
+        body.CloseFigure();
+        g.FillPath(surface, body);
+        g.DrawPath(edge, body);
+        if (!violin)
+            foreach (int x in new[] {195, 215, 234, 252, 268, 282, 295, 308})
+                g.DrawLine(fret, x, 59, x, 93);
+        if (_instrument is InstrumentKind.Guitar or InstrumentKind.Ukulele)
+        {
+            g.FillEllipse(detail, 342, 56, 40, 40);
+            g.DrawEllipse(fret, 338, 52, 48, 48);
+        }
+        else if (violin)
+        {
+            g.DrawArc(edge, 364, 37, 21, 14, 10, 205);
+            g.DrawArc(edge, 364, 101, 21, 14, 190, 205);
+        }
+        else
+        {
+            g.FillRectangle(detail, 365, 56, 12, 40);
+            g.FillRectangle(detail, 386, 56, 12, 40);
+        }
+        g.DrawLine(edge, 182, 59, 182, 93);
+        g.FillRectangle(detail, 413, 56, 8, 40);
+    }
+
+    private void DrawTurnArrow(Graphics g, PointF peg, bool clockwise)
+    {
+        using var stroke = new Pen(ForeColor, 1.7f) { EndCap = LineCap.ArrowAnchor };
+        g.DrawArc(stroke, peg.X - 13, peg.Y - 12, 26, 24, clockwise ? 202 : 518, clockwise ? 304 : -304);
+    }
+
+    private string T(string pl, string en) => UiLanguages.Get(_language, pl, en);
 }
