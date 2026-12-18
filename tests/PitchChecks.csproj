@@ -24,6 +24,7 @@
     <Compile Include="../IntervalAnalysis.cs" Link="IntervalAnalysis.cs" />
     <Compile Include="../AudioMonitor.cs" Link="AudioMonitor.cs" />
     <Compile Include="../TunerForm.Practice.cs" Link="TunerForm.Practice.cs" />
+    <Compile Include="../TunerForm.Orders.cs" Link="TunerForm.Orders.cs" />
     <Compile Include="../Updater.cs" Link="Updater.cs" />
     <Compile Include="../UpdateInstaller.cs" Link="UpdateInstaller.cs" />
     <Compile Include="../UpdateCheckState.cs" Link="UpdateCheckState.cs" />

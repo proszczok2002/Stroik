@@ -29,5 +29,17 @@
   "Ukulele with G and A swapped: floor to ceiling G–E–C–A. The lower right peg is G and the upper right peg is A.": "Ukulele mit vertauschtem G und A: vom Boden zur Decke G–E–C–A. Unten rechts ist G, oben rechts A.",
   "Use the Up and Down arrows or type the value. For a whole number, just type 435, for example.": "Ändern Sie den Wert mit Pfeil hoch und runter oder geben Sie ihn ein. Bei ganzen Zahlen genügt beispielsweise 435.",
   "clockwise": "im Uhrzeigersinn",
-  "counterclockwise": "gegen den Uhrzeigersinn"
+  "counterclockwise": "gegen den Uhrzeigersinn",
+  " Next pair: {0} and {1}.": " Nächstes Tonpaar: {0} und {1}.",
+  "85 keys, starting from G4": "85 Tasten, Start bei G4",
+  "88 keys, starting from A4": "88 Tasten, Start bei A4",
+  "Consonance notes separated by commas, e.g. c4,g4": "Töne für die Intervallprüfung, mit Komma getrennt, z. B. c4,g4",
+  "Custom notes": "Benutzerdefinierte Töne",
+  "Deviation from equal temperament: {0} cents.": "Abweichung von gleichstufiger Stimmung: {0} Cent.",
+  "Enter at least two distinct notes with octave numbers, e.g. c4,g4.": "Geben Sie mindestens zwei verschiedene Töne mit Oktavnummer ein, z. B. c4,g4.",
+  "Enter notes within the keyboard range.": "Geben Sie Töne aus dem Tonumfang der Tastatur ein.",
+  "Fifth": "Quinte",
+  "Octave": "Oktave",
+  "The centered order starts on the left and includes every semitone. The tuning order cannot ensure safe tension distribution when changing the pitch of an old piano.": "Beim Stimmen von der Mitte aus geht es zuerst nach links, und jeder Halbton wird berücksichtigt. Die Reihenfolge gewährleistet keine sichere Verteilung der Saitenspannung, wenn die Tonhöhe eines alten Klaviers geändert wird.",
+  "The fork plays together: {0} and {1}.": "Die Stimmgabel spielt {0} und {1} gleichzeitig."
 }

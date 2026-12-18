@@ -17,8 +17,8 @@ public final class DeviceTests extends Instrumentation {
   private UiAutomation automation;
   private int assertions;
   private String scenario = "";
-  private int expectedCode = 112;
-  private String expectedName = "1.12";
+  private int expectedCode = 113;
+  private String expectedName = "1.13";
   private final AtomicInteger focused = new AtomicInteger(), clicked = new AtomicInteger();
 
   @Override
@@ -26,8 +26,8 @@ public final class DeviceTests extends Instrumentation {
     super.onCreate(args);
     scenario = args == null ? "" : args.getString("scenario", "");
     if (args != null) {
-      expectedCode = args.getInt("expectedCode", 112);
-      expectedName = args.getString("expectedName", "1.12");
+      expectedCode = args.getInt("expectedCode", 113);
+      expectedName = args.getString("expectedName", "1.13");
     }
     start();
   }
@@ -250,6 +250,10 @@ public final class DeviceTests extends Instrumentation {
     }
     if (scenario.equals("speech-timing")) {
       speechTimingScenario();
+      return;
+    }
+    if (scenario.equals("cold-media")) {
+      coldMediaScenario();
       return;
     }
     if (scenario.equals("walk")) {
@@ -1111,6 +1115,7 @@ public final class DeviceTests extends Instrumentation {
           activity.model = new Model();
           activity.model.english = english;
           activity.model.updates = false;
+          activity.model.method = 0;
           activity.model.target = activity.model.anchor = 60;
           invokeRender();
           TuningSession.get(activity).configure(activity.model);
@@ -1181,6 +1186,31 @@ public final class DeviceTests extends Instrumentation {
         require(
             generation.getInt(engine) == before, "Appearance change reset acoustic measurement");
       }
+      Model order = new Model();
+      order.method = 0;
+      order.pianoKeys = 85;
+      order.selectOrder(2);
+      order.customOrderSemitones = 3;
+      order.selectConsonance(5);
+      order.customIntervalNotes = "C4,E4,G4";
+      Model restored = Model.from(order.json());
+      require(restored.pianoKeys == 85 && restored.customOrderSemitones == 3
+          && restored.orderNotes().equals(order.orderNotes())
+          && restored.intervalPairs().equals(order.intervalPairs()),
+          "Order and custom consonance must survive profile serialization");
+      main(() -> {
+        activity.model.autoFork = false;
+        engine.stopFork();
+        engine.setPaused(false);
+        engine.configure(restored);
+      });
+      android.media.AudioTrack firstPair = awaitTrack(engine, trackField, null);
+      require(engine.currentIntervalPair().equals(new Model.IntervalPair(60, 64)),
+          "Standalone fork did not begin with the first custom pair");
+      main(engine::strike);
+      awaitTrack(engine, trackField, firstPair);
+      require(engine.currentIntervalPair().equals(new Model.IntervalPair(60, 67)),
+          "Standalone fork did not advance to the next custom pair on a new strike");
       log(
           "Fork UI refresh, real AudioTrack replacement, expected pair synthesis, dispatch keys and"
               + " range-pause assertions="
@@ -2204,6 +2234,75 @@ public final class DeviceTests extends Instrumentation {
             session.audio.forkPlaying(), "Fork did not resume after actual utterance completion");
       }
       log("Three slow system TTS/fork cycles PASS; no overlap or stalled resumption.");
+      page("Ustawienia");
+      main(() -> {
+        NumberSlider volume = null;
+        for (View view : views())
+          if (view instanceof NumberSlider
+              && "Głośność mowy, procent".contentEquals(view.getContentDescription()))
+            volume = (NumberSlider) view;
+        require(volume != null, "Missing accessible speech volume slider");
+        Bundle value = new Bundle();
+        value.putFloat(AccessibilityNodeInfo.ACTION_ARGUMENT_PROGRESS_VALUE, 0);
+        require(volume.performAccessibilityAction(
+            AccessibilityNodeInfo.AccessibilityAction.ACTION_SET_PROGRESS.getId(), value),
+            "Speech volume slider refused zero");
+        session.speak("Ten komunikat ma być wyciszony.");
+      });
+      require(session.model.speechVolume == 0, "Speech volume did not survive the profile copy");
+      require(!tts.isSpeaking(), "Zero speech volume queued an utterance");
+      require(session.audio.forkPlaying(), "Muted status interrupted a playing hybrid fork");
+      main(() -> {
+        session.audio.holdForSpeech(true);
+        session.result("Ten wynik ma być wyciszony.");
+      });
+      deadline = SystemClock.elapsedRealtime() + 2000;
+      while (!session.audio.forkPlaying() && SystemClock.elapsedRealtime() < deadline)
+        SystemClock.sleep(50);
+      require(!tts.isSpeaking(), "Muted result queued an utterance");
+      require(session.audio.forkPlaying(), "The fork did not return after a muted result");
+      log("Speech slider at zero left the reference playing and let the next result finish silently.");
+      output.putString("result", "PASS");
+    } catch (Throwable error) {
+      log("FAIL: " + error);
+      output.putString("result", "FAIL");
+    } finally {
+      restoreSettings(saved);
+    }
+    output.putString("stream", report.toString());
+    finish(Activity.RESULT_OK, output);
+  }
+
+  private void coldMediaScenario() {
+    Bundle output = new Bundle();
+    String saved = null;
+    try {
+      automation = getUiAutomation(UiAutomation.FLAG_DONT_SUPPRESS_ACCESSIBILITY_SERVICES);
+      Context context = getTargetContext();
+      saved = context.getSharedPreferences("stroik", 0).getString("settings", null);
+      Model cold = new Model();
+      cold.method = 1;
+      cold.updates = false;
+      // Start on the tuner so the first-use welcome dialog cannot take window focus.
+      context.getSharedPreferences("stroik", 0).edit().putString("settings", cold.json().toString()).commit();
+      activity = (MainActivity) startActivitySync(
+          new Intent(context, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+      TuningSession session = TuningSession.get(activity);
+      SystemClock.sleep(800);
+      require(!session.serviceActive && !session.audio.forkPlaying(), "Expected a cold start");
+      require(activity.getMediaController() != null, "Missing foreground media controller");
+      // SandFly invokes Android's global headset-hook action for play/pause.
+      require(automation.performGlobalAction(10), "Android refused the headset-hook action");
+      long deadline = SystemClock.elapsedRealtime() + 5000;
+      while (!session.audio.running() && SystemClock.elapsedRealtime() < deadline)
+        SystemClock.sleep(50);
+      require(session.audio.running(), "The first media gesture did not start the microphone");
+      require(automation.performGlobalAction(10), "Android refused the second headset-hook action");
+      deadline = SystemClock.elapsedRealtime() + 5000;
+      while (session.audio.running() && SystemClock.elapsedRealtime() < deadline)
+        SystemClock.sleep(50);
+      require(!session.audio.running(), "The second media gesture did not stop the microphone");
+      log("Android's headset-hook action started a cold microphone and stopped it again.");
       output.putString("result", "PASS");
     } catch (Throwable error) {
       log("FAIL: " + error);

@@ -44,10 +44,8 @@ internal sealed partial class TunerForm : Form
     private readonly TapNavigator _tapNavigator = new();
     private AudioMonitor? _audioMonitor;
     private volatile TuningMethod _activeMethod;
-    private volatile Consonance _consonanceKind;
     private readonly ComboBox _resultUnits = new() { DropDownStyle = ComboBoxStyle.DropDownList };
     private readonly Label _resultUnitsTitle = MakeLabel(14);
-    private Consonance SelectedConsonance => (Consonance)Math.Max(0, _consonance.SelectedIndex);
     private int _pendingNoteKey;
     private long _pendingNoteUntil;
     private volatile bool _together, _forkTapEnabled, _monitorEnabled, _acceptAudio = true;
@@ -149,12 +147,16 @@ internal sealed partial class TunerForm : Form
         Add(content, _instrumentTitle); Add(content, _instrument);
         Add(content, _ukuleleTitle); Add(content, _ukuleleTuning);
         Add(content, _concertTitle); Add(content, _concertA); Add(content, _concertHelp);
-        Add(content, _orderTitle); Add(content, _pianoOrder); Add(content, _orderHelp);
+        Add(content, _orderTitle); Add(content, _pianoOrder);
+        Add(content, _pianoKeysTitle); Add(content, _pianoKeys);
+        Add(content, _customOrderTitle); Add(content, _customOrder); Add(content, _orderHelp);
         Add(content, _doubleStrike); Add(content, _forkTap);
         Add(content, _targetTitle); Add(content, _target); Add(content, _showOctave); Add(content, _octaveTitle); Add(content, _octave);
         Add(content, _noteHelp);
         Add(content, _methodTitle); Add(content, _method); Add(content, _methodHelp);
-        Add(content, _consonanceTitle); Add(content, _consonance); Add(content, _intervalInput); Add(content, _consonanceHelp);
+        Add(content, _consonanceTitle); Add(content, _consonance);
+        Add(content, _customNotesTitle); Add(content, _customNotes);
+        Add(content, _intervalInput); Add(content, _consonanceHelp);
         Add(content, _monitor);
         Add(content, _beginnerHint); Add(content, _playingHelp); Add(content, _status);
         var buttons = new FlowLayoutPanel { AutoSize = true, Dock = DockStyle.Fill, WrapContents = true };
@@ -238,13 +240,22 @@ internal sealed partial class TunerForm : Form
         _loadProfile.Click += (_, _) => LoadProfile();
         _method.SelectedIndexChanged += (_, _) => { if (_initializing) return; StopMicrophone(false); if (_method.SelectedIndex == 0 && _targetMidi < 0) SelectTarget(InstrumentCatalog.DefaultMidi(_instrumentKind, _ukuleleKind)); ApplyMethodUI(); Persist(); };
         _method.SelectionChangeCommitted += (_, _) => { if (_activeMethod == TuningMethod.TuningFork && _forkTap.Checked && Visible) StartMicrophone(); };
-        _instrument.SelectedIndexChanged += (_, _) => { if (_initializing) return; _instrumentKind = (InstrumentKind)_instrument.SelectedIndex; PopulateTargets(_instrumentKind, _instrumentKind == InstrumentKind.Piano && _pianoOrder.SelectedIndex == 0 ? NoteCatalog.LowestMidi : InstrumentCatalog.DefaultMidi(_instrumentKind, _ukuleleKind)); _planAnchorMidi = _targetMidi < 0 ? NoteCatalog.DefaultMidi : _targetMidi; ApplyLanguage(); ApplyViewUI(); UpdateGuide(); ResetResult(); Persist(); };
-        _ukuleleTuning.SelectedIndexChanged += (_, _) => { if (_initializing) return; _ukuleleKind = (UkuleleTuning)_ukuleleTuning.SelectedIndex; PopulateTargets(_instrumentKind, InstrumentCatalog.DefaultMidi(_instrumentKind, _ukuleleKind)); ApplyLanguage(); UpdateGuide(); ResetResult(); Persist(); };
-        _pianoOrder.SelectedIndexChanged += (_, _) => { if (_initializing) return; if (_instrumentKind == InstrumentKind.Piano && _pianoOrder.SelectedIndex == 0) SelectTarget(NoteCatalog.LowestMidi);
-            _planAnchorMidi = _targetMidi < 0 ? NoteCatalog.DefaultMidi : _targetMidi; UpdateConsonance(); Persist(); };
+        _instrument.SelectedIndexChanged += (_, _) =>
+        {
+            if (_initializing) return;
+            _instrumentKind = (InstrumentKind)_instrument.SelectedIndex;
+            int midi = _instrumentKind == InstrumentKind.Piano
+                ? (CenteredPlan ? TuningPlan.Center(PianoKeys) : NoteCatalog.LowestMidi)
+                : InstrumentCatalog.DefaultMidi(_instrumentKind, _ukuleleKind);
+            ApplyCenteredConsonanceDefault();
+            PopulateTargets(_instrumentKind, midi);
+            _planAnchorMidi = _targetMidi;
+            UpdateConsonance(); ApplyLanguage(); ApplyViewUI(); UpdateGuide(); ResetResult(); Persist();
+        };
+        _ukuleleTuning.SelectedIndexChanged += (_, _) => { if (_initializing) return; _ukuleleKind = (UkuleleTuning)_ukuleleTuning.SelectedIndex; PopulateTargets(_instrumentKind, InstrumentCatalog.DefaultMidi(_instrumentKind, _ukuleleKind)); UpdateConsonance(); ApplyLanguage(); UpdateGuide(); ResetResult(); Persist(); };
         _view.SelectedIndexChanged += (_, _) => { if (_initializing) return; PopulateTargets(_instrumentKind, _targetMidi); ApplyViewUI(); Persist(); };
         _showOctave.CheckedChanged += (_, _) => { if (_initializing) return; ApplyViewUI(); Persist(); };
-        _octave.SelectedIndexChanged += (_, _) => { if (_initializing || _changingOctave || _octave.SelectedIndex < 0) return; int selected = _targetMidi < 0 ? NoteCatalog.DefaultMidi : _targetMidi; int midi = Math.Clamp((_octave.SelectedIndex + 1) * 12 + selected % 12, NoteCatalog.LowestMidi, NoteCatalog.HighestMidi); if (NoteCatalog.Octave(midi) != _octave.SelectedIndex) midi = _octave.SelectedIndex == 0 ? NoteCatalog.LowestMidi : NoteCatalog.HighestMidi; SelectTarget(midi); Persist(); };
+        _octave.SelectedIndexChanged += (_, _) => { if (_initializing || _changingOctave || _octave.SelectedIndex < 0) return; int selected = _targetMidi < 0 ? NoteCatalog.DefaultMidi : _targetMidi; int midi = Math.Clamp((_octave.SelectedIndex + 1) * 12 + selected % 12, NoteCatalog.LowestMidi, HighestNote); if (NoteCatalog.Octave(midi) != _octave.SelectedIndex) midi = _octave.SelectedIndex == 0 ? NoteCatalog.LowestMidi : HighestNote; SelectTarget(midi); SyncOctave(); Persist(); };
         _target.SelectedIndexChanged += (_, _) => { if (_initializing || _target.SelectedItem is not Choice choice) return; lock (_navigationLock) _strikeNavigator.Reset(); _targetMidi = choice.Id; if (!_advancingTarget && !InstrumentCatalog.HasStrings(_instrumentKind) && _targetMidi >= 0) _planAnchorMidi = _targetMidi; SyncOctave(); UpdateGuide(); UpdateConsonance(); ResetResult(); RefreshForkAfterSelection(); Persist(); };
         _concertA.ValueChanged += (_, _) => { _reference = (double)_concertA.Value; ResetResult(); RefreshForkAfterSelection(); Persist(); };
         _tolerance.ValueChanged += (_, _) => { _toleranceCents = (double)_tolerance.Value; Persist(); };
@@ -259,7 +270,7 @@ internal sealed partial class TunerForm : Form
         _visualMode.CheckedChanged += (_, _) => { _visualEnabled = _visualMode.Checked; ApplyViewUI(); Persist(); };
         _resultUnits.SelectedIndexChanged += (_, _) => Persist();
         _voiceInVisual.CheckedChanged += (_, _) => Persist();
-        _consonance.SelectedIndexChanged += (_, _) => { if (_initializing) return; UpdateConsonance(); ResetResult(); ApplyViewUI(); UpdateIntervalHelp(); RefreshForkAfterSelection(); Persist(); };
+        BindOrderControls();
         _intervalInput.SelectedIndexChanged += (_, _) => { if (_initializing) return; _together = _intervalInput.SelectedIndex == 1; ResetResult(); UpdateIntervalHelp(); Persist(); };
         _forkTap.CheckedChanged += (_, _) =>
         {
@@ -377,7 +388,7 @@ internal sealed partial class TunerForm : Form
         {
             int midi = current + (key == (Keys.Control | Keys.Up) ? -12 : 12);
             _pendingNoteUntil = 0;
-            if (midi is >= NoteCatalog.LowestMidi and <= NoteCatalog.HighestMidi) { SelectTarget(midi); AnnounceTarget(); }
+            if (midi >= NoteCatalog.LowestMidi && midi <= HighestNote) { SelectTarget(midi); AnnounceTarget(); }
             return true;
         }
         if (key is Keys.I or Keys.S or (Keys.Shift | Keys.I) or (Keys.Shift | Keys.S))
@@ -401,7 +412,7 @@ internal sealed partial class TunerForm : Form
         {
             int midi = (octave + 1) * 12 + _pendingNoteKey;
             _pendingNoteUntil = 0;
-            if (midi is >= NoteCatalog.LowestMidi and <= NoteCatalog.HighestMidi) { SelectTarget(midi); AnnounceTarget(); }
+            if (midi >= NoteCatalog.LowestMidi && midi <= HighestNote) { SelectTarget(midi); AnnounceTarget(); }
             return true;
         }
         if (key is not (Keys.Up or Keys.Down or Keys.Left or Keys.Right)) return false;
@@ -416,12 +427,11 @@ internal sealed partial class TunerForm : Form
 
     private void AnnounceTarget()
     {
-        if (_target.SelectedItem is not Choice choice) return;
+        if (_speech.Volume == 0 || _target.SelectedItem is not Choice choice) return;
         if (!ScreenReaderDetector.IsActive()) _speech.Speak(choice.ToString(), Locale);
         // A focused ComboBox already exposes the selected item and raises its native selection event.
         else if (!_target.Focused && !_target.DroppedDown)
-            _target.AccessibilityObject.RaiseAutomationNotification(AutomationNotificationKind.ActionCompleted,
-                AutomationNotificationProcessing.ImportantAll, choice.ToString());
+            AnnounceWithScreenReader(_target, choice.ToString());
     }
 
     internal static ForkShortcutAction DecideForkShortcut(bool automaticSelected, bool running) =>
@@ -459,10 +469,6 @@ internal sealed partial class TunerForm : Form
         _method.Items.AddRange([T("Kamerton", "Tuning fork"), T("Stroik elektroniczny", "Electronic tuner"), T("Hybrydowy — głośniki (naprzemiennie)", "Hybrid — speakers (alternating)"), T("Hybrydowy — słuchawki", "Hybrid — headphones")]);
         _method.SelectedIndex = (int)settings.Method;
         _activeMethod = settings.Method;
-        _consonance.Items.Clear();
-        _consonance.Items.AddRange([T("Wyłączone", "Off"), T("Kwinty", "Fifths"), T("Oktawy", "Octaves"), PeriodicFifthLabel(settings.View == TunerView.Beginner)]);
-        _consonance.SelectedIndex = (int)settings.Consonance;
-        UpdateConsonance();
         _resultUnits.Items.Clear();
         _resultUnits.Items.AddRange([T("Tylko centy", "Cents only"), T("Tylko herce", "Hertz only"),
             T("Centy i herce", "Cents then hertz"), T("Herce i centy", "Hertz then cents")]);
@@ -483,15 +489,13 @@ internal sealed partial class TunerForm : Form
             T("Zamienione A/G: od podłogi G–E–C–A", "Swapped A/G: floor to ceiling G–E–C–A")]);
         _ukuleleTuning.SelectedIndex = (int)settings.UkuleleTuning;
         _ukuleleKind = settings.UkuleleTuning;
-        _pianoOrder.Items.Clear();
-        _pianoOrder.Items.AddRange([T("Rosnąco od wybranego dźwięku", "Ascending from selected note"),
-            T("Od środka: po 5 półtonów w prawo i lewo", "From center: 5 semitones right, then left"),
-            T("Od środka: po 5 całych tonów w prawo i lewo", "From center: 5 whole tones right, then left")]);
-        _pianoOrder.SelectedIndex = (int)settings.PianoOrder;
+        PopulateOrderChoices(settings);
         _octave.Items.Clear();
         for (int i = 0; i <= 8; i++) _octave.Items.Add(NoteCatalog.OctaveLabel(i, Locale));
         _octave.SelectedIndex = settings.StartOctave;
-        PopulateTargets(settings.Instrument, settings.TargetMidi);
+        _planAnchorMidi = Math.Clamp(_planAnchorMidi, NoteCatalog.LowestMidi, HighestNote);
+        PopulateTargets(settings.Instrument, Math.Min(settings.TargetMidi, HighestNote));
+        UpdateConsonance();
         _sensitivity.Items.Clear();
         _sensitivity.Items.Add(new Choice(0, 0.004, T("Wysoka, dla cichych instrumentów", "High, for quiet instruments")));
         _sensitivity.Items.Add(new Choice(1, 0.008, T("Normalna", "Normal")));
@@ -522,7 +526,7 @@ internal sealed partial class TunerForm : Form
         }
         else
         {
-            for (int midi = NoteCatalog.LowestMidi; midi <= NoteCatalog.HighestMidi; midi++)
+            for (int midi = NoteCatalog.LowestMidi; midi <= HighestNote; midi++)
                 _target.Items.Add(new Choice(midi, 0, kind == InstrumentKind.Piano && _view.SelectedIndex == (int)TunerView.Beginner
                     ? KeyboardGuide.Describe(midi, Locale) : NoteCatalog.Spoken(midi, Locale)));
         }
@@ -571,19 +575,6 @@ internal sealed partial class TunerForm : Form
     private void ApplyViewUI()
     {
         bool beginner = _view.SelectedIndex == 1;
-        if (_consonance.Items.Count == 4)
-        {
-            string label = PeriodicFifthLabel(beginner);
-            if (!Equals(_consonance.Items[3], label))
-            {
-                bool initializing = _initializing;
-                _initializing = true;
-                int selected = _consonance.SelectedIndex;
-                _consonance.Items[3] = label;
-                _consonance.SelectedIndex = selected;
-                _initializing = initializing;
-            }
-        }
         _saveProfile.Text = _saveProfile.AccessibleName = T("Zapisz plik ustawień", "Save settings file") + (beginner ? " (Ctrl+S)" : "");
         _loadProfile.Text = _loadProfile.AccessibleName = T("Wczytaj plik ustawień", "Open settings file") + (beginner ? " (Ctrl+O)" : "");
         _previous.Text = _previous.AccessibleName = T("Poprzedni dźwięk", "Previous note") + " (Ctrl+Shift+N)";
@@ -598,19 +589,21 @@ internal sealed partial class TunerForm : Form
         _concertHelp.Visible = beginner && _instrumentKind == InstrumentKind.Piano;
         _ukuleleTitle.Visible = _ukuleleTuning.Visible = _instrumentKind == InstrumentKind.Ukulele;
         _orderTitle.Visible = _pianoOrder.Visible = _instrumentKind == InstrumentKind.Piano;
-        _orderHelp.Visible = beginner && _instrumentKind == InstrumentKind.Piano;
+        _orderHelp.Visible = beginner && CenteredPlan;
+        _pianoKeys.Visible = _pianoKeysTitle.Visible = CenteredPlan;
+        _customOrder.Visible = _customOrderTitle.Visible = CenteredPlan && SelectedOrder == PianoOrder.Custom;
+        _customNotes.Visible = _customNotesTitle.Visible = SelectedConsonance == Consonance.Custom;
         _concertTitle.Text = T("Częstotliwość, Hz:", "Frequency, Hz:");
         _concertA.AccessibleName = _concertTitle.Text;
         _keyboard.Visible = fullRange && _visualMode.Checked;
         _stringDiagram.Visible = !fullRange && _visualMode.Checked;
         _voiceInVisual.Visible = _visualMode.Checked;
         _previous.Visible = _next.Visible = beginner;
-        UpdateConsonance();
-        _meter.Visible = _visualMode.Checked && _activeMethod != TuningMethod.TuningFork && _consonanceKind == Consonance.Off;
+        _meter.Visible = _visualMode.Checked && _activeMethod != TuningMethod.TuningFork && _activeInterval is null;
         _intervalInput.Visible = SelectedConsonance != Consonance.Off && _activeMethod != TuningMethod.TuningFork;
         _consonanceHelp.Visible = beginner && SelectedConsonance != Consonance.Off;
         _hybridPauseTitle.Visible = _hybridPause.Visible = _activeMethod == TuningMethod.HybridSpeakers;
-        foreach (var input in new[] { _concertA, _interval, _tolerance, _doubleStrikeWindow, _calibration, _updateMinutes, _hybridPause })
+        foreach (var input in new[] { _concertA, _interval, _tolerance, _doubleStrikeWindow, _calibration, _updateMinutes, _hybridPause, _customOrder })
             input.AccessibleDescription = beginner ? T("Strzałki górna i dolna zmieniają wartość.", "Up and Down arrows change the value.") : null;
         _concertA.AccessibleDescription = beginner
             ? T("Strzałki górna i dolna zmieniają wartość, można też ustawiać cyframi. Dla pełnych wartości wystarczy wpisać np. 435.",
@@ -622,25 +615,6 @@ internal sealed partial class TunerForm : Form
         UpdateAutomaticStatus(); UpdateMethodHelp();
         UpdateIntervalHelp();
     }
-    private string PeriodicFifthLabel(bool beginner) => beginner
-        ? T("Sprawdzaj współbrzmienie co 5 dźwięków wybranej kolejności strojenia", "Check consonance every five notes in the selected tuning order")
-        : T("Sprawdzaj współbrzmienie co kwintę wybranej kolejności strojenia", "Check a fifth every five notes in the selected tuning order");
-
-    private void UpdateConsonance()
-    {
-        _consonanceKind = SelectedConsonance;
-        if (_consonanceKind != Consonance.PeriodicFifth) return;
-        int position;
-        if (InstrumentCatalog.HasStrings(_instrumentKind))
-            position = InstrumentCatalog.Strings(_instrumentKind, _ukuleleKind).ToList().FindIndex(s => s.Midi == _targetMidi);
-        else if (_instrumentKind == InstrumentKind.Piano)
-            position = TuningPlan.Build(_planAnchorMidi, (PianoOrder)Math.Max(0, _pianoOrder.SelectedIndex)).ToList().IndexOf(_targetMidi);
-        else
-            position = _targetMidi - _planAnchorMidi;
-        _consonanceKind = position >= 0 && (position + 1) % 5 == 0 && _targetMidi <= 101 ? Consonance.Fifth : Consonance.Off;
-        _meter.Visible = _visualMode.Checked && _activeMethod != TuningMethod.TuningFork && _consonanceKind == Consonance.Off;
-    }
-
     private void UpdateStrikeTimer()
     {
         _strikeTimer.Stop();
@@ -664,17 +638,19 @@ internal sealed partial class TunerForm : Form
         Interlocked.Exchange(ref _speakerAdvanceUntil, 0);
         try
         {
-            int midi = _targetMidi < 0 ? InstrumentCatalog.DefaultMidi(_instrumentKind, _ukuleleKind) : _targetMidi;
-            double frequency = TargetFrequency(midi, _reference);
-            if (midi > IntervalAnalysis.HighestTarget(_consonanceKind))
+            if (_activeMethod == TuningMethod.TuningFork && _advancePairOnNextStrike) AdvanceInterval();
+            IntervalTarget? pair = _activeInterval;
+            int midi = pair?.Lower ?? (_targetMidi < 0 ? InstrumentCatalog.DefaultMidi(_instrumentKind, _ukuleleKind) : _targetMidi);
+            int upperMidi = pair?.Upper ?? midi;
+            if (upperMidi > HighestNote)
             {
                 StopOutOfRangeFork();
                 return;
             }
-            int upperMidi = midi + IntervalAnalysis.Semitones(_consonanceKind);
-            double? upper = _consonanceKind == Consonance.Off ? null : TargetFrequency(upperMidi, _reference);
-            _fork.Strike(frequency, upper, ForkCalibration.Effective(_forkCalibration, midi), ForkCalibration.Effective(_forkCalibration, upperMidi), _forkVolume.Value,
+            double? upper = pair is null ? null : TargetFrequency(upperMidi, _reference);
+            _fork.Strike(TargetFrequency(midi, _reference), upper, ForkCalibration.Effective(_forkCalibration, midi), ForkCalibration.Effective(_forkCalibration, upperMidi), _forkVolume.Value,
                 "Stroik — " + T("Kamerton", "Tuning fork"));
+            _advancePairOnNextStrike = _activeMethod == TuningMethod.TuningFork && _intervalPairs.Length > 1;
             _forkQuietUntil = DateTime.UtcNow.AddMilliseconds(3400);
             if (_activeMethod == TuningMethod.HybridSpeakers && _microphone is not null)
             {
@@ -727,7 +703,7 @@ internal sealed partial class TunerForm : Form
         };
         _ukuleleTitle.Text = T("Strój ukulele:", "Ukulele tuning:");
         _orderTitle.Text = T("Kolejność strojenia pianina:", "Piano tuning order:");
-        _orderHelp.Text = T("Plan prowadzi tylko po dźwiękach. Wariant całotonowy pomija co drugi półton; pozostałe nuty trzeba później nastroić osobno. Kolejność nie gwarantuje bezpiecznego rozkładu naprężeń — przy starym pianinie skonsultuj technika.", "The plan only guides note selection. Whole-tone mode skips alternate semitones; tune the remaining notes separately. The order does not guarantee safe tension distribution; consult a technician for an old piano.");
+        ApplyOrderLanguage();
         _start.Text = _microphone is null ? T("Włącz mikrofon", "Start microphone") : T("Wyłącz mikrofon", "Stop microphone");
         _strike.Text = T("&Uderz kamerton", "&Strike tuning fork");
         _repeat.Text = T("&Powtórz wynik", "&Repeat result");
@@ -781,8 +757,8 @@ internal sealed partial class TunerForm : Form
         _noteHelp.Text = InstrumentCatalog.HasStrings(_instrumentKind)
             ? T("Strzałkami wybierz pustą strunę. Tryb automatyczny porównuje dźwięk z najbliższą struną. Ukulele ma dwa układy G/A; dla innych strojów użyj trybu chromatycznego.",
                 "Use the arrow keys to select an open string. Automatic mode compares pitch with the nearest open string. Ukulele has two G/A layouts; use chromatic mode for other tunings.")
-            : T("Strzałki przechodzą płynnie między oktawami. W liście dźwięków naciśnij I lub S, aby przejść do następnego dźwięku z krzyżykiem (cis, dis, fis, gis). Zakres listy: A subkontra – c pięciokreślne.",
-                "Arrow keys move through octave boundaries. In the note list, press I or S for the next sharp note. The list covers the full 88-key piano range, A0–C8.");
+            : T("Strzałki przechodzą płynnie między oktawami. W liście dźwięków naciśnij I lub S, aby przejść do następnego dźwięku z krzyżykiem (cis, dis, fis, gis).",
+                "Arrow keys move through octave boundaries. In the note list, press I or S for the next sharp note.");
         if (!InstrumentCatalog.HasStrings(_instrumentKind))
             _noteHelp.Text += " " + T("Shift+I lub Shift+S cofa do poprzedniego dźwięku z krzyżykiem. Wpisz np. C4. Ctrl+góra obniża oktawę, a Ctrl+dół podwyższa.",
                 "Shift+I or Shift+S goes to the previous sharp note. Type a note such as C4. Ctrl+Up goes down an octave and Ctrl+Down goes up.");
@@ -829,8 +805,11 @@ internal sealed partial class TunerForm : Form
         Instrument = _instrumentKind,
         ConcertA = (double)_concertA.Value,
         UkuleleTuning = _ukuleleKind,
-        PianoOrder = (PianoOrder)Math.Max(0, _pianoOrder.SelectedIndex),
+        PianoOrder = SelectedOrder,
         PlanAnchorMidi = _planAnchorMidi,
+        PianoKeys = PianoKeys,
+        CustomPianoInterval = (int)_customOrder.Value,
+        CenteredConsonanceConfigured = _centeredConsonanceConfigured,
         DoubleStrikeAdvance = _doubleStrike.Checked,
         DoubleStrikeWindowMilliseconds = (int)(_doubleStrikeWindow.Value * 1000),
         MicrophoneCorrectionCents = _calibration.Value,
@@ -846,6 +825,7 @@ internal sealed partial class TunerForm : Form
         CalibratorUpdateOffered = _calibratorUpdateOffered?.ToString(),
         UpdateMinutes = (int)_updateMinutes.Value,
         Consonance = SelectedConsonance,
+        CustomConsonanceNotes = _committedConsonanceNotes,
         ResultUnits = (ResultUnits)Math.Max(0, _resultUnits.SelectedIndex),
         SimultaneousInterval = _together,
         ForkTapAdvance = _forkTap.Checked,
@@ -856,6 +836,7 @@ internal sealed partial class TunerForm : Form
         HybridPauseSeconds = (int)_hybridPause.Value,
         ForkVolume = _forkVolume.Value,
         MonitorVolume = _monitorVolume.Value,
+        SpeechVolume = _speechVolume.Value,
         InstrumentMap = _instrumentMap,
         UseInstrumentMap = _useMap,
         ForkCalibration = _forkCalibration
@@ -990,15 +971,16 @@ internal sealed partial class TunerForm : Form
     private void AdvanceTarget(int current) => MoveTarget(current, 1);
     private void MoveTarget(int current, int direction)
     {
-        if (current is < NoteCatalog.LowestMidi or > NoteCatalog.HighestMidi)
-            current = InstrumentCatalog.DefaultMidi(_instrumentKind, _ukuleleKind);
+        if (current < NoteCatalog.LowestMidi || current > HighestNote)
+            current = CenteredPlan ? TuningPlan.Center(PianoKeys) : InstrumentCatalog.DefaultMidi(_instrumentKind, _ukuleleKind);
+        int highest = _activeMethod == TuningMethod.Electronic || CenteredPlan
+            ? HighestNote : IntervalAnalysis.HighestTarget(SelectedConsonance);
         int? next;
         if (_instrumentKind == InstrumentKind.Piano)
         {
-            PianoOrder order = (PianoOrder)Math.Max(0, _pianoOrder.SelectedIndex);
-            if (!TuningPlan.Build(_planAnchorMidi, order).Contains(current)) _planAnchorMidi = current;
-            next = TuningPlan.Move(_planAnchorMidi, current, order, direction,
-                _activeMethod == TuningMethod.Electronic ? NoteCatalog.HighestMidi : IntervalAnalysis.HighestTarget(SelectedConsonance == Consonance.PeriodicFifth ? Consonance.Off : _consonanceKind));
+            int interval = (int)_customOrder.Value;
+            if (!CenteredPlan && current < _planAnchorMidi) _planAnchorMidi = current;
+            next = TuningPlan.Move(_planAnchorMidi, current, SelectedOrder, direction, highest, interval, PianoKeys);
         }
         else if (InstrumentCatalog.HasStrings(_instrumentKind))
         {
@@ -1008,7 +990,7 @@ internal sealed partial class TunerForm : Form
             next = index >= 0 && index + direction >= 0 && index + direction < strings.Count ? strings[index + direction].Midi : null;
         }
         else next = current + direction is >= NoteCatalog.LowestMidi and <= NoteCatalog.HighestMidi ? current + direction : null;
-        if (next is null || (_activeMethod != TuningMethod.Electronic && next > IntervalAnalysis.HighestTarget(SelectedConsonance == Consonance.PeriodicFifth ? Consonance.Off : _consonanceKind)))
+        if (next is null || next > highest)
         {
             if (direction > 0) { StopMicrophone(false); _fork.Stop(); _automaticStrikesRunning = false; _strikeTimer.Stop(); UpdateAutomaticStatus(); }
             Announce(direction > 0 ? T("To koniec wybranej kolejności strojenia. Strojenie zatrzymane.", "End of the selected tuning order. Tuning stopped.") : T("To początek wybranej kolejności.", "Start of the selected order."));
@@ -1164,9 +1146,10 @@ internal sealed partial class TunerForm : Form
             catch (InvalidOperationException) { }
             return;
         }
-        if (_consonanceKind != Consonance.Off && _activeMethod != TuningMethod.TuningFork && _together)
+        IntervalTarget? pair = _activeInterval;
+        if (pair is not null && _activeMethod != TuningMethod.TuningFork && _together)
         {
-            ProcessIntervalTogether(samples, now, generation);
+            ProcessIntervalTogether(samples, now, generation, pair);
             return;
         }
         double rms = PitchDetector.Rms(samples);
@@ -1228,7 +1211,7 @@ internal sealed partial class TunerForm : Form
         double? completed = _session.Observe(sound, frequency, now);
         if (completed is not > 0 || generation != Volatile.Read(ref _measurementGeneration)) return;
         if (_activeMethod == TuningMethod.TuningFork) return;
-        if (_consonanceKind != Consonance.Off)
+        if (pair is not null)
         {
             double value = completed.Value;
             try { BeginInvoke((Action)(() => { if (generation == Volatile.Read(ref _measurementGeneration)) ReceiveIntervalNote(value); })); }
@@ -1269,7 +1252,7 @@ internal sealed partial class TunerForm : Form
     }
     private void UpdateMeter(double measured)
     {
-        if (!_visualMode.Checked || _activeMethod == TuningMethod.TuningFork || _consonanceKind != Consonance.Off) return;
+        if (!_visualMode.Checked || _activeMethod == TuningMethod.TuningFork || _activeInterval is not null) return;
         int target = ResolveTarget(_targetMidi, _instrumentKind, _ukuleleKind, measured, _reference);
         double expected = TargetFrequency(target, _reference);
         double cents = 1200 * Math.Log2(measured / expected);
@@ -1336,13 +1319,22 @@ internal sealed partial class TunerForm : Form
     }
     private void Announce(string message)
     {
-        if (_visualMode.Checked && !_voiceInVisual.Checked) return;
+        if (_speech.Volume == 0 || (_visualMode.Checked && !_voiceInVisual.Checked)) return;
         if (!ScreenReaderDetector.IsActive())
         {
             if (!_speech.Speak(message, Locale)) _details.Text = T("Synteza mowy niedostępna: ", "Speech unavailable: ") + _speech.LastError;
             return;
         }
-        _result.AccessibilityObject.RaiseAutomationNotification(
+        AnnounceWithScreenReader(_result, message);
+    }
+
+    private async void AnnounceWithScreenReader(Control source, string message)
+    {
+        if (_speech.Volume < 100 && NvdaReader.Available &&
+            await NvdaReader.ReadAsync(message, Locale, _speech.Volume, waitForCompletion: false))
+            return;
+        if (_closing || IsDisposed || source.IsDisposed || _speech.Volume == 0) return;
+        source.AccessibilityObject.RaiseAutomationNotification(
             AutomationNotificationKind.ActionCompleted, AutomationNotificationProcessing.ImportantAll, message);
     }
     internal static string CheckBoxAnnouncement(string label, bool isChecked, bool english) =>

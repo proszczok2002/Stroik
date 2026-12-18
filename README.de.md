@@ -1,4 +1,11 @@
-# Stroik 1.30
+# Stroik 1.31
+
+- Beim Klavier lässt sich aufsteigend oder von der Mitte aus in Quinten oder mit einem eigenen Intervall von 1 bis 87 Halbtönen stimmen. Die Quintenfolge erfasst alle Halbtöne, zuerst nach links und dann nach rechts. Sie beginnt bei 85 Tasten auf G4 und bei 88 Tasten auf A4.
+- Für die Prüfung des Zusammenklangs stehen Aus, Quinte, Oktave, die Folge aus großer Terz, Quarte, Quinte und Oktave sowie eigene, durch Kommas getrennte Noten zur Wahl. Beim Stimmen von der Mitte sind Quinten voreingestellt.
+- Der Regler für die Sprachlautstärke in den Einstellungen steuert Stroiks Ansagen von 0 bis 100 %. Bei 0 % bleiben sie stumm und der Hybridmodus wartet nicht auf die Sprachausgabe.
+- Das Windows-Paket enthält Kalibrator 1.0.3.
+
+## Stroik 1.30
 
 - In der Einsteigeransicht gelangen Sie mit **Tab** zu den Hinweisen zur Stimmmethode oder zum gewählten Instrument. NVDA liest die Zeile am Cursor vor. Mit **Pfeil nach unten** wechseln Sie zur nächsten Zeile. **Einfg+A** startet im Laptop-Tastaturlayout von NVDA das fortlaufende Lesen.
 - Wenn Sie zum Hinweisfeld zurückkehren, bleibt die manuell markierte Textstelle ausgewählt. Das Windows-Paket enthält Kalibrator 1.0.3.
@@ -79,11 +86,21 @@ Hinweisen. Details zur LGPL-Bibliothek: THIRD_PARTY_NOTICES.md.
 
 ## Instrumente und Messung
 
-Flügel, Gitarre, Ukulele, Geige, Bass und chromatischer Modus. Klavierbereich
-A0–C8; Anfangsziel G in der eingestrichenen Oktave. Quinten und Oktaven werden
-nach oben gebildet: C4+G4 oder C4+C5. Gleichzeitige Messung ist experimentell;
-Obertöne können einen zweiten Ton vortäuschen. Auch getrennt prüfen.
-Gleichstufige Quinten dürfen schweben; Klaviere können gestreckte Oktaven brauchen.
+Flügel, Gitarre, Ukulele, Geige, Bass und chromatischer Modus stehen zur Wahl.
+Der Klavierplan kann aufsteigend laufen oder von der Mitte aus zuerst nach links
+und dann nach rechts. Bei 85 Tasten beginnt er auf G4, bei 88 Tasten auf A4.
+Die Quintenfolge umfasst sieben Halbtöne pro Seite. Für die eigene Folge sind
+1–87 Halbtöne möglich. In beiden Fällen werden alle Zwischentöne berücksichtigt.
+
+Für die Intervallprüfung stehen Aus, Quinte, Oktave, die Folge große Terz,
+Quarte, Quinte und Oktave sowie eigene Töne zur Wahl. Beim Stimmen von der Mitte
+aus sind Quinten voreingestellt. Die Eingabe `c4,g4,a4` prüft nacheinander C4–G4
+und C4–A4. Gleichzeitige Messungen sind experimentell, da Obertöne einen zweiten
+Ton vortäuschen können. Auch getrennt prüfen. Gleichstufige Quinten dürfen
+schweben. Klaviere können gestreckte Oktaven brauchen.
+
+Die Lautstärke der Stroik-Ansagen lässt sich in den Einstellungen von 0 bis 100 %
+regeln. Bei 0 % überspringt der Hybridmodus die Wartezeit für die Sprachausgabe.
 
 Zu schwache oder starke Anschläge verfälschen Ergebnisse. Gleichmäßig spielen,
 Übersteuerung vermeiden und Empfindlichkeit anpassen. 440 Hz ist Standard;

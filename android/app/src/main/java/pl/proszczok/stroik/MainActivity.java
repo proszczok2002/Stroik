@@ -6,6 +6,7 @@ import android.content.*;
 import android.content.pm.PackageManager;
 import android.graphics.*;
 import android.media.AudioManager;
+import android.media.session.MediaController;
 import android.net.Uri;
 import android.os.*;
 import android.view.*;
@@ -44,6 +45,8 @@ public final class MainActivity extends Activity implements AudioEngine.Listener
   private Boolean announcedMicState;
   private String consonanceLabel;
   private Spinner consonanceList;
+  private Button customIntervalEdit;
+  private static final int[] CONSONANCE_OPTIONS = {0, 1, 2, 4, 5};
   private final Map<Spinner, int[]> selections = new IdentityHashMap<>();
   private View pairControls,
       micControls,
@@ -52,7 +55,7 @@ public final class MainActivity extends Activity implements AudioEngine.Listener
       advanceControls,
       forkTapControls,
       hybridPauseControls;
-  private View ukuleleControls, orderControls;
+  private View ukuleleControls, orderControls, pianoKeyControls, customOrderControls;
   private CheckBox monitorCheck;
   private int renderedPage = -1, renderGeneration, restoredFocus = View.NO_ID;
   private int focusBeforeRecreate = View.NO_ID;
@@ -106,6 +109,8 @@ public final class MainActivity extends Activity implements AudioEngine.Listener
     } catch (Exception e) {
       model = new Model();
     }
+    if (model.interval == 3) model.selectConsonance(1);
+    model.applyCenteredConsonanceDefault();
     boolean firstLaunch = !getSharedPreferences("stroik", 0).contains("settings");
     if (firstLaunch) {
       String code = Locale.getDefault().getLanguage();
@@ -131,6 +136,8 @@ public final class MainActivity extends Activity implements AudioEngine.Listener
             : android.R.style.Theme_Material_Light_NoActionBar);
     getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
     session = TuningSession.get(this);
+    // Route the screen reader's media key here before Android falls back to recent playback.
+    setMediaController(new MediaController(this, session.media.token()));
     if (session.serviceActive) model = session.model.copy();
     session.attach(this);
     audio = session.audio;
@@ -356,6 +363,7 @@ public final class MainActivity extends Activity implements AudioEngine.Listener
     // the focused control outside the viewport and Android can clear it.
     View focused = accessibilityFocus(root);
     visible(pairControls, model.interval != 0 && model.method != 0);
+    visible(customIntervalEdit, model.interval == 5);
     visible(micControls, model.method != 0);
     visible(magicTapHelp, model.beginner && !model.graphics);
     if (targetSlider != null) targetSlider.sync();
@@ -384,6 +392,14 @@ public final class MainActivity extends Activity implements AudioEngine.Listener
   private void updateInstrumentSections() {
     visible(ukuleleControls, model.instrument == 2);
     visible(orderControls, model.instrument == 0);
+    visible(pianoKeyControls, model.centeredPiano());
+    visible(customOrderControls, model.centeredPiano() && model.order == 2);
+  }
+
+  private int consonancePickerIndex() {
+    for (int i = 0; i < CONSONANCE_OPTIONS.length; i++)
+      if (CONSONANCE_OPTIONS[i] == model.interval) return i;
+    return 1;
   }
 
   private void selectSilently(Spinner spinner, int position) {
@@ -448,6 +464,7 @@ public final class MainActivity extends Activity implements AudioEngine.Listener
     heading.setText("Stroik " + version() + " — " + pages[page]);
     result = guide = status = beginnerHelp = methodHelp = referenceHelp = null;
     consonanceList = null;
+    customIntervalEdit = null;
     targetList = octaveList = null;
     targetSlider = null;
     targetsBox = null;
@@ -456,7 +473,7 @@ public final class MainActivity extends Activity implements AudioEngine.Listener
     visualVoiceControls = null;
     mappingStart = mappingFinish = null;
     pairControls = micControls = forkControls = monitorControls = advanceControls = null;
-    ukuleleControls = orderControls = null;
+    ukuleleControls = orderControls = pianoKeyControls = customOrderControls = null;
     monitorCheck = null;
     if (page == 0) tuner();
     else if (page == 1) settings();
@@ -701,13 +718,11 @@ public final class MainActivity extends Activity implements AudioEngine.Listener
             || key == KeyEvent.KEYCODE_DPAD_DOWN
             || key == KeyEvent.KEYCODE_DPAD_LEFT
             || key == KeyEvent.KEYCODE_DPAD_RIGHT)) {
-      model.target =
+      int note =
           key == KeyEvent.KEYCODE_DPAD_UP || key == KeyEvent.KEYCODE_DPAD_DOWN
               ? Model.nextNatural(model.base(), key == KeyEvent.KEYCODE_DPAD_UP ? -1 : 1)
               : Model.nextBlack(model.base(), key == KeyEvent.KEYCODE_DPAD_LEFT ? -1 : 1);
-      model.anchor = model.target;
-      changed();
-      syncTarget();
+      if (!setTarget(note, true)) return true;
       sayAction(model.spokenNote(model.target), targetList);
       return true;
     }
@@ -725,7 +740,7 @@ public final class MainActivity extends Activity implements AudioEngine.Listener
       int next = model.base();
       for (int i = 0; i < 88; i++) {
         next++;
-        if (next > 108) next = 21;
+        if (next > model.highestNote()) next = 21;
         int pitch = next % 12;
         if (pitch == 1 || pitch == 3 || pitch == 6 || pitch == 8) break;
       }
@@ -799,15 +814,15 @@ public final class MainActivity extends Activity implements AudioEngine.Listener
         choice(
             consonanceLabel,
             new String[] {t("Wyłączone", "Off"), t("Kwinty", "Fifths"), t("Oktawy", "Octaves"),
-                model.beginner ? t("Sprawdzaj współbrzmienie co 5 dźwięków wybranej kolejności strojenia",
-                    "Check consonance every five notes in the selected tuning order")
-                    : t("Sprawdzaj współbrzmienie co kwintę wybranej kolejności strojenia",
-                        "Check a fifth every five notes in the selected tuning order")},
-            model.interval,
+                t("Tercja wielka, kwarta, kwinta i oktawa", "Major third, fourth, fifth and octave"),
+                t("Niestandardowe", "Custom")},
+            consonancePickerIndex(),
             v -> {
-              model.interval = v;
+              model.selectConsonance(CONSONANCE_OPTIONS[v]);
               updateTunerSections();
             });
+    customIntervalEdit = button(t("Edytuj dźwięki współbrzmienia", "Edit consonance notes"),
+        this::editConsonanceNotes);
     pairControls =
         section(() ->
             choice(
@@ -948,6 +963,38 @@ public final class MainActivity extends Activity implements AudioEngine.Listener
     updateTunerSections();
   }
 
+  private void editConsonanceNotes() {
+    String prompt = t("Wpisz dźwięki po przecinku, np. C4,G4.",
+        "Enter notes separated by commas, e.g. C4,G4.");
+    EditText notes = new EditText(this);
+    notes.setSingleLine(true);
+    notes.setFilters(new android.text.InputFilter[] {new android.text.InputFilter.LengthFilter(256)});
+    notes.setHint(prompt);
+    notes.setText(model.customIntervalNotes);
+    notes.setSelection(notes.length());
+    AlertDialog dialog = new AlertDialog.Builder(this)
+        .setTitle(t("Edytuj dźwięki współbrzmienia", "Edit consonance notes"))
+        .setMessage(prompt)
+        .setView(notes)
+        .setPositiveButton(android.R.string.ok, null)
+        .setNegativeButton(android.R.string.cancel, null)
+        .create();
+    dialog.setOnShowListener(ignored -> dialog.getButton(AlertDialog.BUTTON_POSITIVE)
+        .setOnClickListener(v -> {
+          String entered = notes.getText().toString().trim();
+          if (Model.parseIntervalNotes(entered) == null) {
+            notes.setError(t("Wpisz co najmniej dwa różne dźwięki, np. C4,G4.",
+                "Enter at least two different notes, e.g. C4,G4."));
+            notes.requestFocus();
+            return;
+          }
+          model.customIntervalNotes = entered;
+          changed();
+          dialog.dismiss();
+        }));
+    dialog.show();
+  }
+
   private void targets() {
     targetSlider = new TargetSlider(this);
     targetSlider.setId(nextId++);
@@ -957,8 +1004,8 @@ public final class MainActivity extends Activity implements AudioEngine.Listener
       text(t("Na suwaku przesuń palcem w górę lub w dół, aby zmienić dźwięk. Dwoma palcami zmienisz oktawę. W TalkBacku użyj akcji suwaka. Dotknij suwaka, aby wpisać dźwięk, np. C4.",
           "Swipe up or down on the slider to change note. Use two fingers to change octave. With TalkBack, use the slider actions. Tap the slider to enter a note such as C4."), false);
     {
-      String[] oct = new String[9];
-      for (int i = 0; i < 9; i++) oct[i] = model.octave(i);
+      String[] oct = new String[model.highestNote() / 12];
+      for (int i = 0; i < oct.length; i++) oct[i] = model.octave(i);
       octaveList =
           choice(
               t("Wybierz oktawę", "Choose octave"),
@@ -966,7 +1013,7 @@ public final class MainActivity extends Activity implements AudioEngine.Listener
               model.base() / 12 - 1,
               v -> {
                 int n = (v + 1) * 12 + model.base() % 12;
-                model.target = Math.max(21, Math.min(108, n));
+                model.target = Math.max(21, Math.min(model.highestNote(), n));
                 model.anchor = model.target;
                 syncTarget();
               });
@@ -977,8 +1024,8 @@ public final class MainActivity extends Activity implements AudioEngine.Listener
     int[] midis;
     if (model.strings()) midis = model.stringsMidi();
     else {
-      midis = new int[88];
-      for (int i = 0; i < 88; i++) midis[i] = 21 + i;
+      midis = new int[model.highestNote() - 20];
+      for (int i = 0; i < midis.length; i++) midis[i] = 21 + i;
     }
     final int[] options = new int[midis.length + 1];
     options[0] = -1;
@@ -1008,7 +1055,8 @@ public final class MainActivity extends Activity implements AudioEngine.Listener
   }
 
   boolean setTarget(int midi, boolean newAnchor) {
-    if (midi < 21 || midi > 108 || (model.strings() && Arrays.stream(model.stringsMidi()).noneMatch(note -> note == midi))) return false;
+    if (midi < 21 || midi > model.highestNote()
+        || (model.strings() && Arrays.stream(model.stringsMidi()).noneMatch(note -> note == midi))) return false;
     model.target = midi;
     if (newAnchor) model.anchor = midi;
     changed();
@@ -1017,7 +1065,7 @@ public final class MainActivity extends Activity implements AudioEngine.Listener
   }
 
   void changeOctave(int direction) {
-    if (!model.strings()) setTarget(Math.max(21, Math.min(108, model.base() + 12 * direction)), true);
+    if (!model.strings()) setTarget(Math.max(21, Math.min(model.highestNote(), model.base() + 12 * direction)), true);
   }
 
   boolean stepTarget(int direction) {
@@ -1039,7 +1087,7 @@ public final class MainActivity extends Activity implements AudioEngine.Listener
     updateGuide();
   }
 
-  private void updateGuide() {
+  void updateGuide() {
     visible(referenceHelp, model.beginner && model.instrument == 0);
     if (beginnerHelp != null && model.beginner) {
       String instructions = model.beginnerGuidance();
@@ -1058,22 +1106,16 @@ public final class MainActivity extends Activity implements AudioEngine.Listener
       }
       meter.invalidate();
     }
-    if (model.beginner && model.effectiveInterval() != 0) {
-      int upper = model.base() + model.semitones();
-      value +=
-          "\n"
-              + (upper > 108
-                  ? t(
-                      "Górny dźwięk poza zakresem. Wybierz niższy cel.",
-                      "Upper note out of range. Choose a lower target.")
-                  : model.note(model.base()) + " + " + model.note(upper));
+    Model.IntervalPair pair = audio == null ? null : audio.currentIntervalPair();
+    if (customIntervalEdit != null) customIntervalEdit.setStateDescription(model.customIntervalNotes);
+    if (model.beginner && pair != null) {
+      value += "\n" + model.note(pair.lowerMidi()) + " + " + model.note(pair.upperMidi());
       value +=
           "\n"
               + (model.method == 0
                   ? t(
-                      "Kamerton gra oba dźwięki razem. Wybrana nuta jest dolnym dźwiękiem pary.",
-                      "The fork plays both notes together. The selected note is the lower note of"
-                          + " the pair.")
+                      "Kamerton gra oba dźwięki razem.",
+                      "The fork plays both notes together.")
                   : model.pairMode == 0
                       ? t(
                           "Zagraj dolny, wycisz, potem górny i wycisz.",
@@ -1083,14 +1125,16 @@ public final class MainActivity extends Activity implements AudioEngine.Listener
                               + " drugą nutę — sprawdź także osobno.",
                           "Experimental: play together about 2 seconds. A harmonic may mimic a"
                               + " second note — also check separately."));
-    }
+    } else if (model.beginner && !model.centeredPiano() && (model.interval == 1 || model.interval == 2))
+      value += "\n" + t("Górny dźwięk poza zakresem. Wybierz niższy cel.",
+          "Upper note out of range. Choose a lower target.");
     if (consonanceList != null)
       consonanceList.setStateDescription(
-          !model.beginner || model.effectiveInterval() == 0
+          !model.beginner || pair == null
               ? null
-              : model.spokenNote(model.base())
+              : model.spokenNote(pair.lowerMidi())
                   + " + "
-                  + model.note(model.base() + model.semitones()));
+                  + model.spokenNote(pair.upperMidi()));
     if (!value.contentEquals(guide.getText())) guide.setText(value);
     guide.setVisibility(value.isEmpty() ? View.GONE : View.VISIBLE);
   }
@@ -1114,8 +1158,8 @@ public final class MainActivity extends Activity implements AudioEngine.Listener
         model.instrument,
         v -> {
           model.instrument = v;
-          model.target = model.strings() ? model.stringsMidi()[0] : v == 0 && model.order == 0 ? 21 : 67;
-          model.anchor = model.base();
+          if (v == 0) model.selectOrder(model.order);
+          else model.target = model.anchor = model.strings() ? model.stringsMidi()[0] : 67;
           updateInstrumentSections();
           refreshTargets();
         });
@@ -1135,21 +1179,36 @@ public final class MainActivity extends Activity implements AudioEngine.Listener
                 }));
     referenceControl();
     orderControls =
-        section(() ->
+        section(() -> {
             choice(
                 t("Kolejność strojenia", "Tuning order"),
                 new String[] {
                   t("Rosnąco", "Ascending"),
-                  t("Po 5 półtonów na prawo i lewo", "5 semitones right, then left"),
-                  t("Po 5 całych tonów na prawo i lewo", "5 whole tones right, then left")
+                  t("Kwintami na boki (od środka)", "Fifths outward from the center"),
+                  t("Niestandardowa (od środka)", "Custom outward from the center")
                 },
                 model.order,
                 v -> {
-                  model.order = v;
-                  if (v == 0) model.target = 21;
-                  model.anchor = model.base();
-                  syncTarget();
+                  model.selectOrder(v);
+                  updateInstrumentSections();
+                  refreshTargets();
+                  if (consonanceList != null) selectSilently(consonanceList, consonancePickerIndex());
+                });
+            pianoKeyControls = section(() -> choice(
+                t("Liczba klawiszy pianina", "Number of piano keys"),
+                new String[] {t("85 klawiszy (A0–A7)", "85 keys (A0–A7)"),
+                    t("88 klawiszy (A0–C8)", "88 keys (A0–C8)")},
+                model.pianoKeys == 85 ? 0 : 1,
+                v -> {
+                  model.pianoKeys = v == 0 ? 85 : 88;
+                  model.selectOrder(model.order);
+                  refreshTargets();
                 }));
+            customOrderControls = section(() -> number(
+                t("Odstęp w półtonach (1–87)", "Interval in semitones (1–87)"),
+                model.customOrderSemitones, 1, 87, 1,
+                value -> model.customOrderSemitones = (int) value));
+        });
     referenceHelp =
         text(
             t(
@@ -1280,6 +1339,9 @@ public final class MainActivity extends Activity implements AudioEngine.Listener
         model.resultUnits, v -> model.resultUnits = v);
     number(t("Głośność kamertonu, procent", "Fork volume, percent"), model.forkVolume, 0, 100, 1, v -> model.forkVolume = (int)v);
     number(t("Głośność odsłuchu mikrofonu, procent", "Microphone monitoring volume, percent"), model.monitorVolume, 0, 100, 1, v -> model.monitorVolume = (int)v);
+    number(
+        t("Głośność mowy, procent", "Speech volume, percent"),
+        model.speechVolume, 0, 100, 1, v -> model.speechVolume = (int) v);
     button(t("Wczytaj kalibrację kamertonu", "Open fork calibration"), () -> openTuningFile(true));
     button(t("Przywróć fabryczną barwę kamertonu", "Restore default fork calibration"), () -> {
       model.forkCalibration = "";
@@ -1559,6 +1621,7 @@ public final class MainActivity extends Activity implements AudioEngine.Listener
 
   void displayResult(String text) {
     lastResult = text;
+    updateGuide();
     if (result != null) {
       result.setText(text);
       result.setContentDescription(t("Ostatni wynik: ", "Last result: ") + text);
@@ -1727,6 +1790,8 @@ public final class MainActivity extends Activity implements AudioEngine.Listener
           byte[] b = readBytes(in, 100000);
           if (b.length > 100000) throw new IOException("Profile too large");
           loaded = Model.from(new JSONObject(new String(b, StandardCharsets.UTF_8)));
+          if (loaded.interval == 3) loaded.selectConsonance(1);
+          loaded.applyCenteredConsonanceDefault();
         }
         session.stop();
         model = loaded;
@@ -1784,6 +1849,7 @@ public final class MainActivity extends Activity implements AudioEngine.Listener
 
   @Override
   protected void onDestroy() {
+    setMediaController(null);
     updater.close();
     session.detach(this);
     if (!session.serviceActive) audio.stop();

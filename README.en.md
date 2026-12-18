@@ -1,4 +1,11 @@
-# Stroik 1.30
+# Stroik 1.31
+
+- Piano tuning can proceed upward or outward from the center in fifths or a custom interval of 1 to 87 semitones. The fifths plan visits every semitone, moving left first and then right. It starts at G4 on 85-key pianos and A4 on 88-key pianos.
+- Consonance checking offers Off, fifth, octave, a set of major third, fourth, fifth and octave, and custom comma-separated notes. The centered plan defaults to fifths.
+- The Speech volume slider in Settings controls Stroik announcements from 0 to 100%. At zero, announcements are muted and hybrid mode skips waiting for speech.
+- The Windows package includes Calibrator 1.0.3.
+
+## Stroik 1.30
 
 - In Beginner view, press **Tab** to move to the guidance for the tuning method or selected instrument. NVDA reads the line at the caret, and **Down Arrow** reads the next line. **Insert+A** in NVDA’s laptop layout starts continuous reading.
 - Stroik preserves a manual selection when you return to the guidance field. The Windows ZIP includes Calibrator 1.0.3.
@@ -73,11 +80,19 @@ The headphone variant listens while the tuning fork plays. Optional **Monitor mi
 
 **Two strikes advance to the next note in the selected order** works with the fork and hybrid methods. In Fork, this checkbox alone starts/stops the microphone, including on reopening with the option saved. Separate microphone buttons are hidden. Start hybrids with the microphone button. Two distinct attacks within the selected time advance according to the tuning plan and play the new reference. Fork-only mode uses an acoustic gesture that incidental noises may trigger. Speaker hybrid leaves a quiet window for two taps after the in-tune announcement. Headphone hybrid requires pitch confirmation for both attacks. Listening waits for the app's own fork tone to decay. Automatic fork strikes are at least 6.5 seconds apart with tap navigation enabled. **Ctrl+N** still advances manually.
 
-### Fifths and octaves
+### Piano tuning order
 
-Select the lower note, then choose **Fifths** or the next item **Octaves** under **Check consonance**. C4 pairs with G4 or C5, always upward. **Off** restores normal tuning. Fork mode plays the two equal-tempered notes together. Choose a lower target if the upper note would exceed the 88-key range.
+- **Ascending from selected note** moves up one semitone at a time. The default starting note is A0.
+- **Fifths outward from the center** starts on G4 for 85 keys (A0–A7) or A4 for 88 keys (A0–C8). It moves seven semitones to the left, then seven to the right of center, without repeating the starting note. Subsequent blocks continue to the ends of the keyboard.
+- **Custom** follows the same pattern with an interval of 1–87 semitones. Every semitone within the blocks is included.
 
-For microphone measurement, the default is **Separate notes: lower, then upper**. Play lower, mute, wait for confirmation, then play upper and mute. A wrong note is not accepted as a correct interval. Results give deviation from 700 or 1200 cents and estimated ideal-harmonic beats: |2×upper − 3×lower| Hz for fifths and |upper − 2×lower| Hz for octaves.
+From G4, the first block is G4, F♯4, F4, E4, D♯4, D4, C♯4, C4, then G♯4, A4, A♯4, B4, C5, C♯5, D5. From A4, the first block extends from D4 to E5. The plan guides note selection. For a pitch change on an old piano, follow a [technician’s assessment and pitch-raising procedure](https://www.ptg.org/teacher-resources/caring-for-a-piano/pitch-raising).
+
+### Checking consonance
+
+Under **Check consonance**, choose **Off**, a fifth, an octave, **Major third, fourth, fifth and octave**, or **Custom notes**. Centered tuning defaults to fifths. For a custom set, enter notes with octave numbers separated by commas, such as `c4,g4,a4`. The first note pairs with each subsequent note in order, giving C4–G4 and C4–A4 in this example. The fork plays both notes in the pair together.
+
+For microphone measurements, play the lower note, let it stop, and wait for confirmation. Then play the upper note and let it stop too. A set moves to the next pair after the measurement. Results give deviation from equal temperament in cents, plus estimated ideal-harmonic beats for supported intervals.
 
 **Together — experimental** analyses about 1.4–1.5 seconds of audio; play the pair for about 2 seconds near the selected target (search range ±60 cents). It measures two spectral components, which need not be two separate strings. Especially for octaves, a lower note's harmonic can mimic the upper note. Confirm with separate measurement. It cannot certify that the whole instrument has no audible beats.
 
@@ -89,7 +104,7 @@ An equal-tempered fifth may correctly have slow beats. Piano partials are inharm
 
 **Beginner view** provides guidance for the selected instrument. **Classic view** uses a compact layout. Tab and Shift+Tab move between controls. Piano and chromatic modes have the full note list in both views. In the list, **Ctrl+Up** goes down an octave and **Ctrl+Down** goes up. **I** or **S** selects the next sharp note, and holding **Shift** selects the previous one. For string instruments, arrows move through open strings and the octave selector is hidden.
 
-Piano and chromatic modes cover the 88-key piano range, A0–C8. The defaults are **piano and A0**. Microphone measurement at the extremes depends heavily on hardware and harmonics; synthetic tones have been tested, not every real instrument.
+Piano and chromatic modes cover up to 88 notes from A0 to C8. The centered piano orders use the selected key count. The defaults are **piano and A0**. Microphone measurement at the extremes depends heavily on hardware and harmonics; synthetic tones have been tested, not every real instrument.
 
 ## Instruments
 
@@ -118,6 +133,8 @@ Microphone sensitivity has descriptions for quiet instruments, normal conditions
 
 **Ctrl+S** or **Save settings file** in the context menu exports a JSON profile. **Ctrl+O** or **Open settings file** imports one. You can keep profiles for home, a café or a historic instrument. Profiles include the tuning method and no recordings. The **Settings** tab contains language, dark theme and the manual update check. The **Tuner** tab contains the tuning controls and profiles. Both tabs are keyboard accessible and have localized accessibility names.
 
+In **Settings**, **Speech volume, percent** adjusts Stroik’s announcements from 0 to 100%. At 0% announcements are muted and hybrid mode skips the wait for speech. Your screen reader’s settings control its navigation speech.
+
 
 ## Double strikes in 1.07
 
@@ -139,7 +156,7 @@ The updater retries transient network errors and interrupted EXE downloads. Star
 
 **Hands-free navigation.** In electronic mode, after an in-tune result, wait for the announcement to finish. Two distinct strikes of the same string or key, each recognized at the target pitch, select the next note. Their allowed time can be changed as described in the 1.07 section above. **Ctrl+N** or **Next note** advances manually. Detection depends on the microphone, playing level and instrument; check the selected note before moving a tuning lever.
 
-**Piano order.** Move upward from the selected note or alternate blocks of five semitones to the right and left of the starting note. The whole-tone variant moves in two-semitone steps and skips half the notes; tune those separately afterwards. The plan guides navigation but cannot ensure safe tension distribution or replace a [technician's assessment and pitch-raising procedure](https://www.ptg.org/teacher-resources/caring-for-a-piano/pitch-raising).
+**Piano order.** Version 1.04 introduced tuning plans. See [Piano tuning order](#piano-tuning-order) for the current options.
 
 **Keyboard guide.** In piano mode, a text description locates each white or black key relative to groups of two and three black keys. Enable graphics in **Settings** for a virtual keyboard with the selected key marked by a dot and a live tuning deviation meter in electronic mode. Graphics default to off when a screen reader is detected. Detection is imperfect, and the setting can always be changed manually.
 

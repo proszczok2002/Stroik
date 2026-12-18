@@ -1,49 +1,55 @@
-# Stroik 1.30
+# Stroik 1.31
 
 ## Polski
 
-Stroik 1.30 dla Windows
+Stroik 1.31 dla Windows
 
-- Tab umieszcza kursor w treści wskazówek dotyczących metody strojenia lub instrumentu bez automatycznego zaznaczania całego pola. NVDA czyta linię przy kursorze.
-- Strzałka w dół przechodzi do następnej linii. Insert+A w układzie laptopa NVDA rozpoczyna odczyt ciągły. Po powrocie do pola Stroik zachowuje zaznaczony ręcznie fragment.
+- Pianino można stroić rosnąco albo od środka, kwintami lub własnym interwałem od 1 do 87 półtonów. Plan kwintowy przechodzi przez każdy półton, najpierw w lewo i potem w prawo. Zaczyna od G4 na 85 klawiszach i od A4 na 88.
+- Sprawdzanie współbrzmienia ma opcje wyłączenia, kwinty, oktawy, zestawu tercji wielkiej, kwarty, kwinty i oktawy oraz własnych nut wpisywanych po przecinku. Plan od środka domyślnie sprawdza kwinty.
+- Suwak „Głośność mowy, procent” w Ustawieniach ustawia komunikaty Stroika od 0 do 100%. Zero wycisza komunikaty i pozwala hybrydzie pominąć czekanie na syntezator.
 - Pakiet Windows zawiera Kalibrator 1.0.3.
 
 ## English
 
-Stroik 1.30 for Windows
+Stroik 1.31 for Windows
 
-- Tab moves the caret into the tuning-method or instrument guidance without automatically selecting all the text. NVDA reads the line at the caret.
-- Down Arrow moves to the next line. Insert+A in NVDA’s laptop layout starts continuous reading. Stroik preserves a manual selection when you return to the field.
+- Piano tuning can proceed upward or outward from the center in fifths or a custom interval of 1 to 87 semitones. The fifths plan visits every semitone, moving left first and then right. It starts at G4 on 85-key pianos and A4 on 88-key pianos.
+- Consonance checking offers Off, fifth, octave, a set of major third, fourth, fifth and octave, and custom comma-separated notes. The centered plan defaults to fifths.
+- The Speech volume slider in Settings controls Stroik announcements from 0 to 100%. At zero, announcements are muted and hybrid mode skips waiting for speech.
 - The Windows package includes Calibrator 1.0.3.
 
 ## Deutsch
 
-Stroik 1.30 für Windows
+Stroik 1.31 für Windows
 
-- Mit Tab gelangt der Cursor in die Hinweise zur Stimmmethode oder zum Instrument, ohne den ganzen Text automatisch zu markieren. NVDA liest die Zeile am Cursor vor.
-- Pfeil nach unten wechselt zur nächsten Zeile. Einfg+A startet im Laptop-Tastaturlayout von NVDA das fortlaufende Lesen. Beim Zurückkehren bleibt eine manuell markierte Textstelle ausgewählt.
+- Beim Klavier lässt sich aufsteigend oder von der Mitte aus in Quinten oder mit einem eigenen Intervall von 1 bis 87 Halbtönen stimmen. Die Quintenfolge erfasst alle Halbtöne, zuerst nach links und dann nach rechts. Sie beginnt bei 85 Tasten auf G4 und bei 88 Tasten auf A4.
+- Für die Prüfung des Zusammenklangs stehen Aus, Quinte, Oktave, die Folge aus großer Terz, Quarte, Quinte und Oktave sowie eigene, durch Kommas getrennte Noten zur Wahl. Beim Stimmen von der Mitte sind Quinten voreingestellt.
+- Der Regler für die Sprachlautstärke in den Einstellungen steuert Stroiks Ansagen von 0 bis 100 %. Bei 0 % bleiben sie stumm und der Hybridmodus wartet nicht auf die Sprachausgabe.
 - Das Windows-Paket enthält Kalibrator 1.0.3.
 
 ## Русский
 
-Stroik 1.30 для Windows
+Stroik 1.31 для Windows
 
-- Клавиша Tab перемещает курсор в поле подсказок о способе настройки или инструменте без автоматического выделения всего текста. NVDA читает строку под курсором.
-- Стрелка вниз переводит курсор на следующую строку. Insert+A в раскладке NVDA для ноутбуков запускает непрерывное чтение. При возврате в поле Stroik сохраняет выделенный вручную фрагмент.
+- Фортепиано можно настраивать по возрастанию или от центра квинтами либо с собственным интервалом от 1 до 87 полутонов. При настройке квинтами перебираются все полутоны, сначала слева, затем справа. Начальная нота для 85 клавиш — G4, для 88 клавиш — A4.
+- Проверку созвучия можно выключить или выбрать квинту, октаву, набор из большой терции, кварты, квинты и октавы либо свои ноты через запятую. При настройке от центра по умолчанию проверяются квинты.
+- Регулятор громкости речи в настройках меняет громкость сообщений Stroik от 0 до 100 %. При 0 % сообщения отключены, и гибридный режим пропускает ожидание синтезатора.
 - В пакет для Windows входит калибратор 1.0.3.
 
 ## Français
 
-Stroik 1.30 pour Windows
+Stroik 1.31 pour Windows
 
-- La touche Tab place le curseur dans les conseils sur la méthode d’accordage ou l’instrument sans sélectionner automatiquement tout le texte. NVDA lit la ligne du curseur.
-- La flèche bas passe à la ligne suivante. Inser+A lance la lecture continue dans la disposition « ordinateur portable » de NVDA. Stroik conserve la sélection manuelle lorsque vous revenez au champ.
+- L’accordage du piano peut suivre l’ordre ascendant ou partir du centre par quintes ou avec un intervalle personnalisé de 1 à 87 demi-tons. Le parcours par quintes passe par tous les demi-tons, d’abord vers la gauche, puis vers la droite. Il commence à G4 pour 85 touches et à A4 pour 88 touches.
+- Le contrôle de la consonance propose la désactivation, la quinte, l’octave, une suite de tierce majeure, quarte, quinte et octave, ou des notes séparées par des virgules. Le réglage par défaut depuis le centre est la quinte.
+- Le curseur Volume de la parole règle les annonces de Stroik de 0 à 100 %. À 0 %, elles sont muettes et le mode hybride passe à la suite sans attendre la synthèse vocale.
 - Le paquet Windows inclut l’étalonneur 1.0.3.
 
 ## Español
 
-Stroik 1.30 para Windows
+Stroik 1.31 para Windows
 
-- Tab sitúa el cursor en las indicaciones del método de afinación o del instrumento sin seleccionar automáticamente todo el texto. NVDA lee la línea donde está el cursor.
-- La flecha abajo pasa a la línea siguiente. Insert+A inicia la lectura continua con la distribución de teclado portátil de NVDA. Stroik conserva la selección manual al volver al campo.
+- Puedes afinar el piano en orden ascendente o desde el centro por quintas o con un intervalo propio de 1 a 87 semitonos. El recorrido por quintas pasa por todos los semitonos, primero hacia la izquierda y después hacia la derecha. Empieza en G4 para 85 teclas y en A4 para 88 teclas.
+- La comprobación de consonancia puede desactivarse u ofrecer una quinta, una octava, una secuencia de tercera mayor, cuarta, quinta y octava, o notas propias separadas por comas. El recorrido desde el centro usa quintas de forma predeterminada.
+- El control Volumen de voz ajusta los avisos de Stroik de 0 a 100 %. Al 0 %, los avisos se silencian y el modo híbrido omite la espera del sintetizador.
 - El paquete de Windows incluye el calibrador 1.0.3.

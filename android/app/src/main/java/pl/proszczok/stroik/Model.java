@@ -6,6 +6,7 @@ import org.json.JSONObject;
 public final class Model {
   public String language = "";
   public String instrumentMap = "", forkCalibration = "";
+  public String customIntervalNotes = "C4,G4";
   private JSONObject mappedNotes, calibratedNotes;
   private static JSONObject factoryNotes;
   static void loadFactoryCalibration(String json) throws org.json.JSONException {
@@ -23,7 +24,8 @@ public final class Model {
       swapped = false,
       voiceInVisual = true,
       keepScreenOn = false,
-      useInstrumentMap = true;
+      useInstrumentMap = true,
+      centerConsonanceConfigured = false;
   public int method = 2,
       instrument = 0,
       target = 21,
@@ -31,11 +33,14 @@ public final class Model {
       resultUnits = 1,
       order = 0,
       interval = 0,
+      pianoKeys = 88,
+      customOrderSemitones = 10,
       pairMode = 0,
       sensitivity = 1,
       hybridPause = 0,
       forkVolume = 100,
       monitorVolume = 100,
+      speechVolume = 100,
       minutes = 5;
   public double reference = 440,
       tolerance = 5,
@@ -198,9 +203,81 @@ public final class Model {
     return index >= 0 && (index + 1) % 5 == 0 && base() <= 101 ? 1 : 0;
   }
 
+  boolean centeredPiano() {
+    return instrument == 0 && order != 0;
+  }
+
+  int highestNote() {
+    return centeredPiano() && pianoKeys == 85 ? 105 : 108;
+  }
+
+  private int pianoCenter() {
+    return pianoKeys == 85 ? 67 : 69;
+  }
+
+  void selectOrder(int newOrder) {
+    order = newOrder;
+    target = anchor = order == 0 ? 21 : pianoCenter();
+    applyCenteredConsonanceDefault();
+  }
+
+  void applyCenteredConsonanceDefault() {
+    if (centeredPiano() && interval == 0 && !centerConsonanceConfigured) interval = 1;
+  }
+
+  void selectConsonance(int newInterval) {
+    interval = newInterval;
+    if (centeredPiano()) centerConsonanceConfigured = true;
+  }
+
+  record IntervalPair(int lowerMidi, int upperMidi) {
+    int semitones() { return upperMidi - lowerMidi; }
+  }
+
+  List<IntervalPair> intervalPairs() {
+    List<IntervalPair> pairs = new ArrayList<>();
+    int selection = effectiveInterval();
+    if (selection == 5) {
+      int[] notes = parseIntervalNotes(customIntervalNotes);
+      if (notes != null)
+        for (int i = 1; i < notes.length; i++)
+          addIntervalPair(pairs, Math.min(notes[0], notes[i]), Math.max(notes[0], notes[i]));
+      return pairs;
+    }
+    int[] intervals = switch (selection) {
+      case 1 -> new int[] {7};
+      case 2 -> new int[] {12};
+      case 4 -> new int[] {4, 5, 7, 12};
+      default -> new int[0];
+    };
+    for (int step : intervals) {
+      int lower = base();
+      if (centeredPiano()) {
+        int down = base() - step;
+        if (down >= 21 && (base() > anchor || base() + step > highestNote())) lower = down;
+      } else if (selection == 4 && base() + step > highestNote()) lower -= step;
+      addIntervalPair(pairs, lower, lower + step);
+    }
+    return pairs;
+  }
+
+  private void addIntervalPair(List<IntervalPair> pairs, int lower, int upper) {
+    if (upper <= highestNote()) pairs.add(new IntervalPair(lower, upper));
+  }
+
+  static int[] parseIntervalNotes(String text) {
+    if (text == null || text.length() > 256) return null;
+    Set<Integer> notes = new LinkedHashSet<>();
+    for (String part : text.split(",", -1)) {
+      int note = parseNote(part);
+      if (note < 0 || !notes.add(note)) return null;
+    }
+    return notes.size() >= 2 ? notes.stream().mapToInt(Integer::intValue).toArray() : null;
+  }
+
   List<Integer> navigableNotes() {
     List<Integer> notes = orderNotes();
-    if (method != 1 && (interval == 1 || interval == 2))
+    if (!centeredPiano() && method != 1 && (interval == 1 || interval == 2))
       notes.removeIf(midi -> midi > 108 - semitones() && midi != base());
     return notes;
   }
@@ -212,32 +289,40 @@ public final class Model {
     } else if (order == 0 || instrument != 0) {
       for (int midi = anchor; midi <= 108; midi++) notes.add(midi);
     } else {
-      notes.add(anchor);
-      int step = order == 2 ? 2 : 1;
-      for (int first = 1; first <= 88; first += 5)
-        for (int dir : new int[] {1, -1})
-          for (int i = first; i < first + 5; i++) {
-            int midi = anchor + dir * i * step;
-            if (midi >= 21 && midi <= 108) notes.add(midi);
-          }
+      int highest = highestNote();
+      int center = Math.min(anchor, highest);
+      int span = order == 1 ? 7 : customOrderSemitones;
+      notes.add(center);
+      int extent = Math.max(center - 21, highest - center);
+      for (int first = 1; first <= extent; first += span) {
+        int end = first + span;
+        for (int distance = first; distance < end && center - distance >= 21; distance++)
+          notes.add(center - distance);
+        for (int distance = first; distance < end && center + distance <= highest; distance++)
+          notes.add(center + distance);
+      }
     }
     return notes;
   }
 
+  private static final java.util.regex.Pattern NOTE_NAME =
+      java.util.regex.Pattern.compile("([a-h])(#|♯|b|♭|is|es|s)?([0-8])");
+
   static int parseNote(String text) {
-    java.util.regex.Matcher note = java.util.regex.Pattern.compile("([A-Ha-h])([#♯b♭]?)([0-8])")
-        .matcher(text.trim());
+    java.util.regex.Matcher note = NOTE_NAME.matcher(text.trim().toLowerCase(Locale.ROOT));
     if (!note.matches()) return -1;
-    int pitch = switch (note.group(1).toUpperCase(Locale.ROOT)) {
-      case "C" -> 0;
-      case "D" -> 2;
-      case "E" -> 4;
-      case "F" -> 5;
-      case "G" -> 7;
-      case "A" -> 9;
+    int pitch = switch (note.group(1)) {
+      case "c" -> 0;
+      case "d" -> 2;
+      case "e" -> 4;
+      case "f" -> 5;
+      case "g" -> 7;
+      case "a" -> 9;
       default -> 11;
     };
-    pitch += switch (note.group(2)) { case "#", "♯" -> 1; case "b", "♭" -> -1; default -> 0; };
+    String accidental = note.group(2);
+    if (accidental != null)
+      pitch += switch (accidental) { case "#", "♯", "is" -> 1; default -> -1; };
     int midi = 12 * (Integer.parseInt(note.group(3)) + 1) + pitch;
     return midi >= 21 && midi <= 108 ? midi : -1;
   }
@@ -270,7 +355,8 @@ public final class Model {
     int n = (int) Math.round(69 + 12 * Math.log(frequency / reference) / Math.log(2));
     if (strings() || mappedNotes != null) {
       double best = Double.MAX_VALUE;
-      int[] candidates = strings() ? stringsMidi() : java.util.stream.IntStream.rangeClosed(21, 108).toArray();
+      int[] candidates = strings() ? stringsMidi()
+          : java.util.stream.IntStream.rangeClosed(21, highestNote()).toArray();
       for (int v : candidates) {
         double d = Math.abs(Math.log(frequency / targetHz(v)));
         if (d < best) {
@@ -279,11 +365,11 @@ public final class Model {
         }
       }
     }
-    return Math.max(21, Math.min(108, n));
+    return Math.max(21, Math.min(highestNote(), n));
   }
 
   public int base() {
-    return target < 21 ? (strings() ? stringsMidi()[0] : 67) : target;
+    return target >= 21 ? target : strings() ? stringsMidi()[0] : centeredPiano() ? pianoCenter() : 67;
   }
 
   public int next() {
@@ -292,7 +378,8 @@ public final class Model {
 
   public int move(int direction) {
     if (direction != -1 && direction != 1) throw new IllegalArgumentException("Direction");
-    int highest = method == 1 || interval == 0 || interval == 3 ? 108 : 108 - semitones();
+    int highest = !centeredPiano() && method != 1 && (interval == 1 || interval == 2)
+        ? 108 - semitones() : highestNote();
     if (strings()) {
       int[] n = stringsMidi();
       for (int i = 0; i < n.length; i++)
@@ -532,7 +619,11 @@ public final class Model {
         || order < 0
         || order > 2
         || interval < 0
-        || interval > 3
+        || interval > 5
+        || (pianoKeys != 85 && pianoKeys != 88)
+        || customOrderSemitones < 1
+        || customOrderSemitones > 87
+        || parseIntervalNotes(customIntervalNotes) == null
         || resultUnits < 0 || resultUnits > 3
         || pairMode < 0
         || pairMode > 1
@@ -541,6 +632,7 @@ public final class Model {
         || hybridPause < 0
         || hybridPause > 60
         || forkVolume < 0 || forkVolume > 100 || monitorVolume < 0 || monitorVolume > 100
+        || speechVolume < 0 || speechVolume > 100
         || minutes < 1
         || minutes > 1440
         || !Double.isFinite(reference)

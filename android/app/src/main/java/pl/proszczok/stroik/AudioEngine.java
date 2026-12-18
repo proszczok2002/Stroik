@@ -2,6 +2,7 @@ package pl.proszczok.stroik;
 
 import android.media.*;
 import android.os.*;
+import java.util.List;
 import java.util.concurrent.*;
 import java.util.concurrent.atomic.AtomicInteger;
 
@@ -45,6 +46,31 @@ public final class AudioEngine implements AutoCloseable {
   private int rate = 48000;
   private final AudioManager manager;
   private volatile Mapping mapping;
+  private volatile IntervalCycle intervalCycle;
+
+  private static final class IntervalCycle {
+    private final List<Model.IntervalPair> pairs;
+    private int index;
+    private boolean struck;
+
+    IntervalCycle(Model model) { pairs = model.intervalPairs(); }
+
+    synchronized Model.IntervalPair current() {
+      return pairs.isEmpty() ? null : pairs.get(index);
+    }
+
+    synchronized Model.IntervalPair strike(boolean standalone) {
+      if (standalone) {
+        if (struck) advance();
+        struck = true;
+      }
+      return current();
+    }
+
+    synchronized void advance() {
+      if (pairs.size() > 1) index = (index + 1) % pairs.size();
+    }
+  }
 
   private static final class Mapping {
     final int midi, needed;
@@ -61,6 +87,7 @@ public final class AudioEngine implements AutoCloseable {
 
   public AudioEngine(Model m, Listener l, AudioManager manager) {
     config = m.copy();
+    intervalCycle = new IntervalCycle(config);
     listener = l;
     this.manager = manager;
   }
@@ -89,6 +116,7 @@ public final class AudioEngine implements AutoCloseable {
   }
 
   public void speechFinished() {
+    if (!speechPending) return;
     long now = SystemClock.elapsedRealtime();
     muteUntil = now + 200;
     speechPending = false;
@@ -110,11 +138,19 @@ public final class AudioEngine implements AutoCloseable {
 
   public void configure(Model m) {
     Model previous = config;
-    boolean referenceChanged =
+    boolean pairChanged =
         previous.method != m.method
             || previous.base() != m.base()
-            || previous.reference != m.reference
             || previous.interval != m.interval
+            || previous.instrument != m.instrument
+            || previous.order != m.order
+            || previous.anchor != m.anchor
+            || previous.pianoKeys != m.pianoKeys
+            || previous.customOrderSemitones != m.customOrderSemitones
+            || !previous.customIntervalNotes.equals(m.customIntervalNotes);
+    boolean referenceChanged =
+        pairChanged
+            || previous.reference != m.reference
             || previous.useInstrumentMap != m.useInstrumentMap
             || !previous.instrumentMap.equals(m.instrumentMap)
             || !previous.forkCalibration.equals(m.forkCalibration);
@@ -129,11 +165,14 @@ public final class AudioEngine implements AutoCloseable {
             || previous.instrument != m.instrument
             || previous.swapped != m.swapped;
     config = m.copy();
+    if (pairChanged) intervalCycle = new IntervalCycle(config);
     if (measurementChanged) { generation++; navigationAfterSpeech = 0; speakerAdvanceUntil = 0; }
     // Preserve the reference-decay guard when only appearance/voice/update options change.
     if (referenceChanged && m.method != 1 && (m.method == 0 || running)) strike();
     else if (referenceChanged && m.method == 1) stopFork();
   }
+
+  Model.IntervalPair currentIntervalPair() { return intervalCycle.current(); }
 
   public void setPaused(boolean p) {
     paused = p;
@@ -185,10 +224,11 @@ public final class AudioEngine implements AutoCloseable {
       throw error;
     }
     running = true;
-    if (mapping == null && config.method >= 2 && config.beginner) holdForSpeech();
+    boolean waitForGuidance = config.beginner && config.speechVolume > 0;
+    if (mapping == null && config.method >= 2 && waitForGuidance) holdForSpeech();
     worker = new Thread(this::capture, "Stroik microphone");
     worker.start();
-    if (mapping == null && config.method >= 2 && !config.beginner) strike();
+    if (mapping == null && config.method >= 2 && !waitForGuidance) strike();
   }
 
   private AudioRecord createRecord(int source, int min) {
@@ -306,8 +346,10 @@ public final class AudioEngine implements AutoCloseable {
       post(state.g, listener::advance);
       return;
     }
-    int interval = m.effectiveInterval();
-    if (interval != 0 && m.method != 0 && m.pairMode == 1) {
+    IntervalCycle cycle = intervalCycle;
+    Model.IntervalPair pair = cycle.current();
+    boolean outOfRange = pair == null && (m.interval == 1 || m.interval == 2) && !m.centeredPiano();
+    if (pair != null && m.method != 0 && m.pairMode == 1) {
       if (rms < threshold) {
         state.pairCount = 0;
         return;
@@ -319,14 +361,10 @@ public final class AudioEngine implements AutoCloseable {
         state.pairCount = 0;
         if (now - state.lastPair < 3000) return;
         state.lastPair = now;
-        double[] v =
-            m.base() + m.semitones() <= 108
-                ? Dsp.together(
-                    state.pair,
-                    rate,
-                    m.targetHz(m.base()) / Math.pow(2, m.correction / 1200),
-                    interval)
-                : null;
+        double correction = Math.pow(2, m.correction / 1200);
+        double[] v = Dsp.togetherNotes(state.pair, rate, m.targetHz(pair.lowerMidi()) / correction,
+            m.targetHz(pair.upperMidi()) / correction, pair.semitones());
+        muteUntil = now + 4000;
         if (v == null) {
           post(
               state.g,
@@ -336,11 +374,9 @@ public final class AudioEngine implements AutoCloseable {
                           "Nie wykryto dwóch składowych. Spróbuj osobno.",
                           "Two components not found. Try separately.")));
         } else {
-          double correction = Math.pow(2, m.correction / 1200);
-          reportInterval(
-              m, Dsp.compare(v[0] * correction, v[1] * correction, interval), true, state.g);
+          reportInterval(m, cycle, pair,
+              Dsp.compareSemitones(v[0] * correction, v[1] * correction, pair.semitones()), true, state.g);
         }
-        muteUntil = now + 4000;
       }
       return;
     }
@@ -364,7 +400,7 @@ public final class AudioEngine implements AutoCloseable {
     }
     if (m.method == 0) return;
     if ((m.method == 1 ? m.advance : m.method == 3 && m.forkTap)
-        && interval == 0
+        && pair == null && !outOfRange
         && state.confirmed.observe(rms, threshold, frequency, now, m.gap)) {
       muteUntil = now + 2000;
       state.session.reset();
@@ -374,13 +410,13 @@ public final class AudioEngine implements AutoCloseable {
     }
     double done = state.session.observe(frequency, now);
     if (done <= 0) return;
-    if (interval != 0) {
-      int wanted = m.base() + (state.storedLower > 0 ? m.semitones() : 0);
-      if (wanted > 108) {
-        post(state.g, () -> listener.result(m.t("Wybierz niższą nutę.", "Choose a lower note.")));
-        muteUntil = now + 2000;
-        return;
-      }
+    if (outOfRange) {
+      post(state.g, () -> listener.result(m.t("Wybierz niższą nutę.", "Choose a lower note.")));
+      muteUntil = now + 2000;
+      return;
+    }
+    if (pair != null) {
+      int wanted = state.storedLower > 0 ? pair.upperMidi() : pair.lowerMidi();
       if (Math.abs(1200 * Math.log(done / m.targetHz(wanted)) / Math.log(2)) > 90) {
         post(
             state.g,
@@ -401,9 +437,10 @@ public final class AudioEngine implements AutoCloseable {
                         "Lower stored. Play upper and mute.")));
         muteUntil = now + 2000;
       } else {
-        reportInterval(m, Dsp.compare(state.storedLower, done, interval), false, state.g);
+        double[] comparison = Dsp.compareSemitones(state.storedLower, done, pair.semitones());
         state.storedLower = 0;
         muteUntil = now + 4000;
+        reportInterval(m, cycle, pair, comparison, false, state.g);
       }
       return;
     }
@@ -433,12 +470,15 @@ public final class AudioEngine implements AutoCloseable {
     }
   }
 
-  private void reportInterval(Model m, double[] v, boolean experimental, int g) {
-    String text =
+  private void reportInterval(Model m, IntervalCycle cycle, Model.IntervalPair pair,
+      double[] v, boolean experimental, int g) {
+    if (g != generation || cycle != intervalCycle) return;
+    cycle.advance();
+    String text = m.note(pair.lowerMidi()) + " + " + m.note(pair.upperMidi()) + ". " +
         (experimental
                 ? m.t("Eksperymentalny pomiar składowych. ", "Experimental component measurement. ")
                 : "")
-            + String.format(
+            + (Double.isFinite(v[3]) ? String.format(
                 m.locale(),
                 m.t(
                     "Odchyłka od stroju równomiernego: %+.1f centów. Szacowane dudnienia: %.2f na"
@@ -446,7 +486,15 @@ public final class AudioEngine implements AutoCloseable {
                     "Deviation from equal temperament: %+.1f cents. Estimated beats: %.2f per"
                         + " second."),
                 v[2],
-                v[3]);
+                v[3]) : String.format(m.locale(),
+                    m.t("Odchyłka od stroju równomiernego: %+.1f centów.",
+                        "Deviation from equal temperament: %+.1f cents."),
+                    v[2]));
+    Model.IntervalPair next = cycle.current();
+    if (next != null && !next.equals(pair))
+      text += " " + String.format(m.locale(),
+          m.t("Następna para: %s i %s.", "Next pair: %s and %s."),
+          m.note(next.lowerMidi()), m.note(next.upperMidi()));
     deliverResult(text, g);
   }
 
@@ -499,8 +547,10 @@ public final class AudioEngine implements AutoCloseable {
     Model m = config;
     repeatAt = 0;
     speakerAdvanceUntil = 0;
-    int base = m.base();
-    if (m.effectiveInterval() != 0 && base + m.semitones() > 108) {
+    Model.IntervalPair pair = intervalCycle.strike(m.method == 0);
+    int lower = pair == null ? m.base() : pair.lowerMidi();
+    int upper = pair == null ? lower : pair.upperMidi();
+    if (pair == null && (m.interval == 1 || m.interval == 2) && !m.centeredPiano()) {
       setPaused(true);
       post(
           generation,
@@ -520,11 +570,11 @@ public final class AudioEngine implements AutoCloseable {
       try {
         short[] data =
             Dsp.fork(
-                m.targetHz(base),
-                m.effectiveInterval() == 0 ? 0 : m.targetHz(base + m.semitones()),
-                44100, m.tone(base, "harmonics"), m.tone(base, "volume"),
-                m.tone(base + m.semitones(), "harmonics"), m.tone(base + m.semitones(), "volume"), m.forkVolume,
-                m.tone(base, "upperPartials"), m.tone(base + m.semitones(), "upperPartials"));
+                m.targetHz(lower),
+                pair == null ? 0 : m.targetHz(upper),
+                44100, m.tone(lower, "harmonics"), m.tone(lower, "volume"),
+                m.tone(upper, "harmonics"), m.tone(upper, "volume"), m.forkVolume,
+                m.tone(lower, "upperPartials"), m.tone(upper, "upperPartials"));
         synchronized (this) {
           if (closed || generation != playbackGeneration || request != playbackEpoch.get()) return;
           releaseFork();

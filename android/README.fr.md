@@ -1,4 +1,6 @@
-# Stroik Android 1.12
+# Stroik Android 1.13
+
+## 1.12
 
 - Les actions d’accessibilité et les touches fléchées déplacent le curseur d’une seule note dans les deux sens, suivant l’ordre d’accord choisi.
 
@@ -30,12 +32,26 @@ Diapason : référence manuelle ou automatique pour accorder à l’oreille. Él
 
 ## Instruments et mesure
 
-Piano, guitare, ukulélé, violon, basse et mode chromatique. Tessiture du piano
-A0–C8, cible initiale sol4 selon la numérotation scientifique. Quinte et octave
-se construisent vers le haut : do4+sol4 ou do4+do5 dans cette numérotation.
-La mesure simultanée est expérimentale : une harmonique peut imiter une seconde
-note. Vérifiez aussi séparément. Les quintes tempérées peuvent battre ;
-le piano peut exiger des octaves étirées.
+Piano, guitare, ukulélé, violon, basse et mode chromatique sont disponibles.
+Pour le piano, l’ordre peut être ascendant ou partir du centre, d’abord vers
+la gauche, puis vers la droite. Avec 85 touches, le départ est sol4. Avec 88 touches,
+c’est la4. L’ordre par quintes couvre sept demi-tons de chaque côté et l’ordre
+personnalisé accepte de 1 à 87 demi-tons. Les demi-tons intermédiaires sont inclus.
+
+La vérification de la consonance propose une quinte, une octave, une série
+tierce majeure, quarte, quinte et octave, des notes personnalisées ou la désactivation.
+L’ordre depuis le centre sélectionne les quintes par défaut. La saisie `c4,g4,a4`
+vérifie successivement do4–sol4 et do4–la4. La mesure simultanée est expérimentale,
+car une harmonique peut imiter une seconde note. Vérifiez aussi séparément.
+Les quintes tempérées peuvent battre et le piano peut exiger des octaves étirées.
+
+Le volume des annonces de Stroik se règle de 0 à 100 % dans les paramètres.
+À 0 %, le mode hybride passe outre l’attente de la synthèse vocale.
+
+Dans l’écran de l’accordeur électronique ou hybride, un double toucher à deux
+doigts de SandFly peut démarrer directement le microphone si le geste déclenche
+la lecture ou la pause des médias. Android demande l’accès au microphone au premier
+démarrage.
 
 Des frappes trop faibles ou fortes faussent les mesures. Jouez régulièrement,
 évitez la saturation, réglez la sensibilité. 440 Hz est la norme ; faites examiner

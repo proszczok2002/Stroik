@@ -14,23 +14,28 @@ internal sealed partial class TunerForm
     private void UpdateIntervalHelp()
     {
         _forkHelp.AccessibleDescription = T("W trybie hybrydowym głośnikowym po wzorcu czekaj na jego wybrzmienie. Odsłuch mikrofonu włączaj tylko w słuchawkach. Przy nasłuchiwaniu dwóch stuków automatyczny kamerton ma co najmniej 6,5 sekundy odstępu. Stuki mogą też wykryć dwa przypadkowe hałasy.", "In speaker hybrid mode, wait for the reference to decay. Enable microphone monitoring only with headphones. When listening for two taps, automatic fork strikes are at least 6.5 seconds apart. Two accidental noises can also trigger navigation.");
-        if (_consonanceKind == Consonance.Off) { _consonanceHelp.Text = ""; _consonance.AccessibleDescription = null; return; }
-        int lower = _targetMidi < 0 ? InstrumentCatalog.DefaultMidi(_instrumentKind, _ukuleleKind) : _targetMidi;
-        int upper = lower + IntervalAnalysis.Semitones(_consonanceKind);
-        _consonanceHelp.Text = upper > NoteCatalog.HighestMidi
+        if (_activeInterval is not IntervalTarget pair)
+        {
+            _consonanceHelp.Text = SelectedConsonance == Consonance.Custom
+                ? T("Wpisz dźwięki mieszczące się w zakresie klawiatury.", "Enter notes within the keyboard range.") : "";
+            _consonance.AccessibleDescription = _consonanceHelp.Text;
+            return;
+        }
+        int lower = pair.Lower, upper = pair.Upper;
+        _consonanceHelp.Text = upper > HighestNote
             ? T("Górny dźwięk poza zakresem — wybierz niższy dźwięk docelowy.", "Upper note is out of range — choose a lower target.")
             : Tf($"Od dołu: {NoteCatalog.Label(lower, Locale)} i {NoteCatalog.Label(upper, Locale)}. ", $"Bottom up: {NoteCatalog.Label(lower, Locale)} and {NoteCatalog.Label(upper, Locale)}. ") +
               (_together ? T("Zagraj razem przez około 2 sekundy. Wynik eksperymentalny: harmoniczna może udawać drugi dźwięk. Sprawdź także osobno.", "Play together for about 2 seconds. Experimental: a harmonic can mimic a second note. Also check separately.")
               : T("Zagraj dolny dźwięk, wycisz, potem górny i wycisz. Dudnienia są szacowane dla idealnych harmonicznych; pianino może wymagać rozciągnięcia oktaw.", "Play lower, mute, then upper and mute. Beats are estimated for ideal harmonics; a piano may need stretched octaves."));
-        if (_activeMethod == TuningMethod.TuningFork && upper <= NoteCatalog.HighestMidi)
-            _consonanceHelp.Text = Tf($"Kamerton zagra razem: {NoteCatalog.Label(lower, Locale)} i {NoteCatalog.Label(upper, Locale)}. Wybrany dźwięk jest dolnym dźwiękiem pary. Odstęp równomiernie temperowany.", $"The fork plays together: {NoteCatalog.Label(lower, Locale)} and {NoteCatalog.Label(upper, Locale)}. The selected note is the lower note of the pair. Equal-tempered interval.");
+        if (_activeMethod == TuningMethod.TuningFork && upper <= HighestNote)
+            _consonanceHelp.Text = Tf($"Kamerton zagra razem: {NoteCatalog.Label(lower, Locale)} i {NoteCatalog.Label(upper, Locale)}.", $"The fork plays together: {NoteCatalog.Label(lower, Locale)} and {NoteCatalog.Label(upper, Locale)}.");
         _consonance.AccessibleDescription = _consonanceHelp.Text;
     }
     private void ReceiveIntervalNote(double frequency)
     {
-        int lower = _targetMidi < 0 ? InstrumentCatalog.DefaultMidi(_instrumentKind, _ukuleleKind) : _targetMidi;
-        int wanted = lower + (_lowerIntervalFrequency is null ? 0 : IntervalAnalysis.Semitones(_consonanceKind));
-        if (wanted > NoteCatalog.HighestMidi) { Announce(T("Wybierz niższy cel.", "Choose a lower target.")); return; }
+        if (_activeInterval is not IntervalTarget pair) return;
+        int wanted = _lowerIntervalFrequency is null ? pair.Lower : pair.Upper;
+        if (pair.Upper > HighestNote) { Announce(T("Wybierz niższy cel.", "Choose a lower target.")); return; }
         double expected = TargetFrequency(wanted, _reference);
         if (Math.Abs(1200 * Math.Log2(frequency / expected)) > 90)
         {
@@ -46,11 +51,12 @@ internal sealed partial class TunerForm
         }
         else
         {
-            ShowInterval(IntervalAnalysis.Compare(_lowerIntervalFrequency.Value, frequency, _consonanceKind), false);
+            double lower = _lowerIntervalFrequency.Value;
             _lowerIntervalFrequency = null;
+            ShowInterval(IntervalAnalysis.Compare(lower, frequency, pair.Semitones), false);
         }
     }
-    private void ProcessIntervalTogether(short[] samples, DateTime now, int generation)
+    private void ProcessIntervalTogether(short[] samples, DateTime now, int generation, IntervalTarget pair)
     {
         if (PitchDetector.Rms(samples) < _minimumRms) { _pairCount = 0; return; }
         int count = Math.Min(samples.Length, _pairWindow.Length - _pairCount);
@@ -59,15 +65,17 @@ internal sealed partial class TunerForm
         _pairCount = 0;
         if (now - _lastPairAt < TimeSpan.FromSeconds(2)) return;
         _lastPairAt = now;
-        int lower = _targetMidi < 0 ? InstrumentCatalog.DefaultMidi(_instrumentKind, _ukuleleKind) : _targetMidi;
-        var reading = lower + IntervalAnalysis.Semitones(_consonanceKind) <= NoteCatalog.HighestMidi
-            ? IntervalAnalysis.Together(_pairWindow, _microphone?.SampleRate ?? 48000, TargetFrequency(lower, _reference) / _correctionFactor, _consonanceKind) : null;
+        double correction = _correctionFactor;
+        var reading = pair.Upper <= NoteCatalog.HighestMidi
+            ? IntervalAnalysis.Together(_pairWindow, _microphone?.SampleRate ?? 48000,
+                TargetFrequency(pair.Lower, _reference) / correction, TargetFrequency(pair.Upper, _reference) / correction,
+                pair.Semitones) : null;
         try
         {
             BeginInvoke((Action)(() =>
             {
                 if (generation != Volatile.Read(ref _measurementGeneration) || _closing) return;
-                if (reading is IntervalReading pair) ShowInterval(IntervalAnalysis.Compare(pair.Lower * _correctionFactor, pair.Upper * _correctionFactor, _consonanceKind), true);
+                if (reading is IntervalReading measured) ShowInterval(IntervalAnalysis.Compare(measured.Lower * correction, measured.Upper * correction, pair.Semitones), true);
                 else { _result.Text = T("Brak dwóch wyraźnych składowych. Spróbuj pomiaru osobno.", "Two clear components not found. Try separate measurement."); ReadResult(_result.Text); }
             }));
         }
@@ -78,9 +86,20 @@ internal sealed partial class TunerForm
         string prefix = experimental ? T("Eksperymentalny pomiar składowych. ", "Experimental component measurement. ") : "";
         var culture = UiLanguages.Culture(Locale);
         string cents = reading.Cents.ToString("+0.0;-0.0;0.0", culture), beats = reading.Beats.ToString("0.00", culture);
-        _result.Text = prefix + Tf($"Odchyłka od stroju równomiernego: {cents} centów. Szacowane dudnienia: {beats} na sekundę.", $"Deviation from equal temperament: {cents} cents. Estimated beats: {beats} per second.");
+        _result.Text = prefix + (double.IsFinite(reading.Beats)
+            ? Tf($"Odchyłka od stroju równomiernego: {cents} centów. Szacowane dudnienia: {beats} na sekundę.", $"Deviation from equal temperament: {cents} cents. Estimated beats: {beats} per second.")
+            : Tf($"Odchyłka od stroju równomiernego: {cents} centów.", $"Deviation from equal temperament: {cents} cents."));
         _details.Text = $"{reading.Lower.ToString("0.00", culture)} Hz / {reading.Upper.ToString("0.00", culture)} Hz";
-        _lastAnnouncement = _result.Text; _repeat.Enabled = true; ReadResult(_result.Text);
+        if (_intervalPairs.Length > 1)
+        {
+            AdvanceInterval();
+            Interlocked.Increment(ref _measurementGeneration);
+            if (_activeInterval is IntervalTarget next)
+                _result.Text += Tf($" Następna para: {NoteCatalog.Label(next.Lower, Locale)} i {NoteCatalog.Label(next.Upper, Locale)}.",
+                    $" Next pair: {NoteCatalog.Label(next.Lower, Locale)} and {NoteCatalog.Label(next.Upper, Locale)}.");
+        }
+        _lastAnnouncement = _result.Text; _repeat.Enabled = true;
         _ignoreUntil = DateTime.UtcNow.AddSeconds(4);
+        ReadResult(_result.Text);
     }
 }

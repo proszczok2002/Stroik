@@ -29,5 +29,17 @@
   "Ukulele with G and A swapped: floor to ceiling G–E–C–A. The lower right peg is G and the upper right peg is A.": "Укулеле с переставленными соль и ля: от пола к потолку соль–ми–до–ля. Нижний правый колок — соль, верхний правый — ля.",
   "Use the Up and Down arrows or type the value. For a whole number, just type 435, for example.": "Измените значение стрелками вверх и вниз или введите его цифрами. Для целого числа достаточно ввести, например, 435.",
   "clockwise": "по часовой стрелке",
-  "counterclockwise": "против часовой стрелки"
+  "counterclockwise": "против часовой стрелки",
+  " Next pair: {0} and {1}.": " Следующая пара: {0} и {1}.",
+  "85 keys, starting from G4": "85 клавиш, начало с G4",
+  "88 keys, starting from A4": "88 клавиш, начало с A4",
+  "Consonance notes separated by commas, e.g. c4,g4": "Ноты для проверки созвучия через запятую, например c4,g4",
+  "Custom notes": "Пользовательские ноты",
+  "Deviation from equal temperament: {0} cents.": "Отклонение от равномерной темперации: {0} цента.",
+  "Enter at least two distinct notes with octave numbers, e.g. c4,g4.": "Введите не менее двух разных нот с номерами октав, например c4,g4.",
+  "Enter notes within the keyboard range.": "Введите ноты в диапазоне клавиатуры.",
+  "Fifth": "Квинта",
+  "Octave": "Октава",
+  "The centered order starts on the left and includes every semitone. The tuning order cannot ensure safe tension distribution when changing the pitch of an old piano.": "При настройке от середины сначала двигайтесь влево, включая все полутоны. Порядок настройки не гарантирует безопасного распределения натяжения при изменении высоты строя старого фортепиано.",
+  "The fork plays together: {0} and {1}.": "Камертон воспроизводит {0} и {1} одновременно."
 }

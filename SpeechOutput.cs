@@ -6,6 +6,17 @@ namespace Stroik;
 internal sealed class SpeechOutput : IDisposable
 {
     private dynamic? _voice;
+    private int _volume = 100;
+    internal int Volume
+    {
+        get => _volume;
+        set
+        {
+            _volume = Math.Clamp(value, 0, 100);
+            if (_volume == 0) Stop();
+        }
+    }
+
     internal string? LastError { get; private set; }
     internal bool IsSpeaking
     {
@@ -14,6 +25,11 @@ internal sealed class SpeechOutput : IDisposable
     internal bool Speak(string text, bool english) => Speak(text, english ? "en" : "pl");
     internal bool Speak(string text, string language)
     {
+        if (Volume == 0)
+        {
+            LastError = null;
+            return true;
+        }
         try
         {
             if (_voice is null)
@@ -24,6 +40,7 @@ internal sealed class SpeechOutput : IDisposable
             dynamic choices = _voice.GetVoices("Language=" + UiLanguages.Culture(language).LCID.ToString("x"), "");
             try { if (choices.Count > 0) _voice.Voice = choices.Item(0); }
             finally { Marshal.ReleaseComObject(choices); }
+            _voice.Volume = Volume;
             _voice.Speak(text, 1 | 2 | 16); // asynchronous, purge previous, plain text
             LastError = null;
             return true;

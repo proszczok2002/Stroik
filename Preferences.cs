@@ -3,7 +3,7 @@ using System.Text.Json;
 namespace Stroik;
 
 internal enum TuningMethod { TuningFork, Electronic, HybridSpeakers, HybridHeadphones }
-internal enum Consonance { Off, Fifth, Octave, PeriodicFifth }
+internal enum Consonance { Off, Fifth, Octave, PeriodicFifth, IntervalSet, Custom }
 internal enum ResultUnits { Cents, Hertz, CentsThenHertz, HertzThenCents }
 internal enum TunerView { Classic, Beginner }
 
@@ -18,6 +18,8 @@ internal sealed class Preferences
     public InstrumentKind Instrument { get; set; } = InstrumentKind.Piano;
     public UkuleleTuning UkuleleTuning { get; set; } = UkuleleTuning.Standard;
     public PianoOrder PianoOrder { get; set; } = PianoOrder.Ascending;
+    public int PianoKeys { get; set; } = 88;
+    public int CustomPianoInterval { get; set; } = 10;
     public int PlanAnchorMidi { get; set; } = NoteCatalog.LowestMidi;
     public bool DoubleStrikeAdvance { get; set; } = true;
     public int DoubleStrikeWindowMilliseconds { get; set; } = 1200;
@@ -37,6 +39,8 @@ internal sealed class Preferences
     public string? CalibratorUpdateOffered { get; set; }
     public int UpdateMinutes { get; set; } = 5;
     public Consonance Consonance { get; set; }
+    public bool CenteredConsonanceConfigured { get; set; }
+    public string CustomConsonanceNotes { get; set; } = "c4,g4";
     public bool SimultaneousInterval { get; set; }
     public bool ForkTapAdvance { get; set; }
     public bool MicrophoneMonitor { get; set; }
@@ -44,6 +48,7 @@ internal sealed class Preferences
     public int HybridPauseSeconds { get; set; }
     public int ForkVolume { get; set; } = 100;
     public int MonitorVolume { get; set; } = 100;
+    public int SpeechVolume { get; set; } = 100;
     public ResultUnits ResultUnits { get; set; } = ResultUnits.Hertz;
     public bool UseInstrumentMap { get; set; } = true;
     public InstrumentMap? InstrumentMap { get; set; }
@@ -61,6 +66,10 @@ internal sealed class Preferences
         if (!document.RootElement.TryGetProperty(nameof(Method), out _)) settings.Method = TuningMethod.TuningFork;
         if (!document.RootElement.TryGetProperty(nameof(TargetMidi), out _)) settings.TargetMidi = NoteCatalog.DefaultMidi;
         if (!document.RootElement.TryGetProperty(nameof(PlanAnchorMidi), out _)) settings.PlanAnchorMidi = NoteCatalog.DefaultMidi;
+        if (settings.Consonance == Consonance.PeriodicFifth) settings.Consonance = Consonance.Fifth;
+        if (!document.RootElement.TryGetProperty(nameof(CenteredConsonanceConfigured), out _) &&
+            settings.PianoOrder != PianoOrder.Ascending)
+            settings.CenteredConsonanceConfigured = true;
         settings.Validate();
         return settings;
     }
@@ -69,7 +78,11 @@ internal sealed class Preferences
     {
         InstrumentMap?.Validate();
         ForkCalibration?.Validate();
-        if (ForkVolume is < 0 or > 100 || MonitorVolume is < 0 or > 100) throw new InvalidDataException("Invalid volume");
+        if (ForkVolume is < 0 or > 100 || MonitorVolume is < 0 or > 100 || SpeechVolume is < 0 or > 100)
+            throw new InvalidDataException("Invalid volume");
+        if (PianoKeys is not (85 or 88) || CustomPianoInterval is < 1 or > 87 ||
+            !IntervalAnalysis.TryParseNotes(CustomConsonanceNotes, out _))
+            throw new InvalidDataException("Invalid piano interval settings.");
         if ((!string.IsNullOrEmpty(Language) && !UiLanguages.Codes.Contains(Language)) || ProfileVersion != 1 || !Enum.IsDefined(Method) || !Enum.IsDefined(View) || !Enum.IsDefined(Instrument) || !Enum.IsDefined(UkuleleTuning) || !Enum.IsDefined(PianoOrder) || !Enum.IsDefined(Consonance) || !Enum.IsDefined(ResultUnits) || UpdateMinutes is < 1 or > 1440 ||
             PlanAnchorMidi is < NoteCatalog.LowestMidi or > NoteCatalog.HighestMidi ||
             MicrophoneCorrectionCents is < -100 or > 100 ||

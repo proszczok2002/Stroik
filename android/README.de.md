@@ -1,4 +1,6 @@
-# Stroik Android 1.12
+# Stroik Android 1.13
+
+## 1.12
 
 - Der Tonregler bewegt sich mit Bedienungshilfen oder Pfeiltasten in beide Richtungen jeweils um einen Ton. Die gewählte Stimmreihenfolge bleibt erhalten.
 
@@ -30,11 +32,25 @@ Stimmgabel: Referenz zum Stimmen nach Gehör, manuell oder automatisch. Elektron
 
 ## Instrumente und Messung
 
-Flügel, Gitarre, Ukulele, Geige, Bass und chromatischer Modus. Klavierbereich
-A0–C8; Anfangsziel G in der eingestrichenen Oktave. Quinten und Oktaven werden
-nach oben gebildet: C4+G4 oder C4+C5. Gleichzeitige Messung ist experimentell;
-Obertöne können einen zweiten Ton vortäuschen. Auch getrennt prüfen.
-Gleichstufige Quinten dürfen schweben; Klaviere können gestreckte Oktaven brauchen.
+Flügel, Gitarre, Ukulele, Geige, Bass und chromatischer Modus stehen zur Wahl.
+Der Klavierplan kann aufsteigend laufen oder von der Mitte aus zuerst nach links
+und dann nach rechts. Bei 85 Tasten beginnt er auf G4, bei 88 Tasten auf A4.
+Die Quintenfolge umfasst sieben Halbtöne pro Seite. Für die eigene Folge sind
+1–87 Halbtöne möglich. In beiden Fällen werden alle Zwischentöne berücksichtigt.
+
+Für die Intervallprüfung stehen Aus, Quinte, Oktave, die Folge große Terz,
+Quarte, Quinte und Oktave sowie eigene Töne zur Wahl. Beim Stimmen von der Mitte
+aus sind Quinten voreingestellt. Die Eingabe `c4,g4,a4` prüft nacheinander C4–G4
+und C4–A4. Gleichzeitige Messungen sind experimentell, da Obertöne einen zweiten
+Ton vortäuschen können. Auch getrennt prüfen. Gleichstufige Quinten dürfen
+schweben. Klaviere können gestreckte Oktaven brauchen.
+
+Die Lautstärke der Stroik-Ansagen lässt sich in den Einstellungen von 0 bis 100 %
+regeln. Bei 0 % überspringt der Hybridmodus die Wartezeit für die Sprachausgabe.
+
+Auf der Stimmgerät-Seite kann SandFlys Doppeltippen mit zwei Fingern das
+Mikrofon im elektronischen und im Hybridmodus direkt starten, wenn die Geste
+Wiedergabe/Pause auslöst. Beim ersten Start fragt Android nach der Mikrofonberechtigung.
 
 Zu schwache oder starke Anschläge verfälschen Ergebnisse. Gleichmäßig spielen,
 Übersteuerung vermeiden und Empfindlichkeit anpassen. 440 Hz ist Standard;

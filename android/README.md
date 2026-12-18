@@ -1,4 +1,13 @@
-# Stroik Android 1.12
+# Stroik Android 1.13
+
+## Kolejność strojenia, współbrzmienie i mowa
+
+- **Rosnąco** przechodzi w górę po półtonach. **Kwintami na boki (od środka)** zaczyna od G4 dla 85 klawiszy lub A4 dla 88 klawiszy. Po nucie startowej Stroik przechodzi po wszystkich siedmiu półtonach w lewo i po wszystkich siedmiu w prawo. Kolejne bloki dochodzą do krańców klawiatury. **Niestandardowa (od środka)** pozwala wpisać własny odstęp od 1 do 87 półtonów.
+- **Sprawdź współbrzmienie** oferuje wyłączenie, kwintę, oktawę, zestaw tercji wielkiej, kwarty, kwinty i oktawy oraz dźwięki własne. Plan od środka domyślnie wybiera kwinty. Po wybraniu **Niestandardowe** naciśnij **Edytuj dźwięki współbrzmienia** i wpisz nuty z oktawami po przecinku. Wpis `c4,g4,a4` sprawdzi kolejno C4–G4 i C4–A4.
+- Suwak **Głośność mowy, procent** w **Ustawieniach** reguluje komunikaty Stroika od 0 do 100%. Przy 0% hybryda pomija oczekiwanie na syntezator. Głośność nawigacji ustawiasz w czytniku ekranu.
+- Na ekranie **Stroik** w metodzie elektronicznej i hybrydzie możesz użyć dwukrotnego stuknięcia dwoma palcami w SandFly, gdy gest jest przypisany do odtwarzania i wstrzymywania multimediów. Gest uruchamia mikrofon od razu po wejściu na ten ekran. Przy pierwszym użyciu Android poprosi o dostęp do mikrofonu.
+
+## Stroik Android 1.12
 
 - Suwak dźwięku przesuwa się o jedną nutę w obie strony przy korzystaniu z akcji dostępności lub strzałek klawiatury. Wybrana kolejność strojenia zostaje zachowana.
 

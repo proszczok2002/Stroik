@@ -1,5 +1,19 @@
 # Changelog / Historia zmian
 
+## 1.0.31 (Windows)
+
+PL
+
+- Pianino można stroić rosnąco albo od środka, kwintami lub własnym interwałem od 1 do 87 półtonów. Plan kwintowy przechodzi przez każdy półton, najpierw w lewo i potem w prawo. Zaczyna od G4 na 85 klawiszach i od A4 na 88.
+- Sprawdzanie współbrzmienia ma opcje wyłączenia, kwinty, oktawy, zestawu tercji wielkiej, kwarty, kwinty i oktawy oraz własnych nut wpisywanych po przecinku. Plan od środka domyślnie sprawdza kwinty.
+- Suwak „Głośność mowy, procent” w Ustawieniach ustawia komunikaty Stroika od 0 do 100%. Zero wycisza komunikaty i pozwala hybrydzie pominąć czekanie na syntezator.
+
+EN
+
+- Piano tuning can proceed upward or outward from the center in fifths or a custom interval of 1 to 87 semitones. The fifths plan visits every semitone, moving left first and then right. It starts at G4 on 85-key pianos and A4 on 88-key pianos.
+- Consonance checking offers Off, fifth, octave, a set of major third, fourth, fifth and octave, and custom comma-separated notes. The centered plan defaults to fifths.
+- The Speech volume slider in Settings controls Stroik announcements from 0 to 100%. At zero, announcements are muted and hybrid mode skips waiting for speech.
+
 ## 1.0.30 (Windows)
 
 PL

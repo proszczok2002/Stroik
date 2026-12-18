@@ -29,5 +29,17 @@
   "Ukulele with G and A swapped: floor to ceiling G–E–C–A. The lower right peg is G and the upper right peg is A.": "Ukelele con sol y la intercambiados, del suelo al techo: sol–mi–do–la. La clavija inferior derecha es sol y la superior derecha es la.",
   "Use the Up and Down arrows or type the value. For a whole number, just type 435, for example.": "Utilice Arriba y Abajo o escriba el valor. Para un número entero basta con escribir, por ejemplo, 435.",
   "clockwise": "en sentido horario",
-  "counterclockwise": "en sentido antihorario"
+  "counterclockwise": "en sentido antihorario",
+  " Next pair: {0} and {1}.": " Par siguiente: {0} y {1}.",
+  "85 keys, starting from G4": "85 teclas, inicio en sol4",
+  "88 keys, starting from A4": "88 teclas, inicio en la4",
+  "Consonance notes separated by commas, e.g. c4,g4": "Notas para comprobar el intervalo, separadas por comas, p. ej., c4,g4",
+  "Custom notes": "Notas personalizadas",
+  "Deviation from equal temperament: {0} cents.": "Desviación del temperamento igual: {0} cents.",
+  "Enter at least two distinct notes with octave numbers, e.g. c4,g4.": "Introduce al menos dos notas distintas con sus números de octava, p. ej., c4,g4.",
+  "Enter notes within the keyboard range.": "Introduce notas dentro del registro del teclado.",
+  "Fifth": "Quinta",
+  "Octave": "Octava",
+  "The centered order starts on the left and includes every semitone. The tuning order cannot ensure safe tension distribution when changing the pitch of an old piano.": "La afinación desde el centro empieza hacia la izquierda e incluye todos los semitonos. El orden de afinación no garantiza una distribución segura de la tensión al cambiar la altura de un piano antiguo.",
+  "The fork plays together: {0} and {1}.": "El diapasón reproduce {0} y {1} a la vez."
 }

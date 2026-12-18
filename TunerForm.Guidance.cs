@@ -5,7 +5,7 @@ internal sealed partial class TunerForm
     private volatile bool _waitingForResultSpeech;
     private int _resultSpeechEpoch;
     private long _speakerAdvanceUntil;
-    private bool ConfirmedNavigationEnabled => _consonanceKind == Consonance.Off &&
+    private bool ConfirmedNavigationEnabled => _activeInterval is null &&
         (_activeMethod == TuningMethod.Electronic ? _doubleStrikeEnabled :
          _activeMethod == TuningMethod.HybridHeadphones && _forkTapEnabled);
 
@@ -20,9 +20,9 @@ internal sealed partial class TunerForm
         bool hybrid = speakers || _activeMethod == TuningMethod.HybridHeadphones;
         if (hybrid) _fork.Stop();
         if (speakers) { _acceptAudio = false; _practice.Stop(); }
-        if (!_visualMode.Checked || _voiceInVisual.Checked)
+        if (_speech.Volume > 0 && (!_visualMode.Checked || _voiceInVisual.Checked))
         {
-            if (NvdaReader.Available) await NvdaReader.ReadAsync(text, Locale);
+            if (NvdaReader.Available) await NvdaReader.ReadAsync(text, Locale, _speech.Volume);
             else if (_speech.Speak(text, Locale))
             {
                 var deadline = DateTime.UtcNow.AddSeconds(120);
@@ -43,7 +43,7 @@ internal sealed partial class TunerForm
         {
             var now = DateTime.UtcNow;
             _tapNavigator.Reset();
-            bool offerAdvance = inTuneMidi >= 0 && _forkTapEnabled && _consonanceKind == Consonance.Off;
+            bool offerAdvance = inTuneMidi >= 0 && _forkTapEnabled && _activeInterval is null;
             int window = offerAdvance ? Volatile.Read(ref _doubleStrikeWindowMilliseconds) + 2200 : 0;
             Interlocked.Exchange(ref _speakerAdvanceUntil, offerAdvance ? now.AddMilliseconds(window).Ticks : 0);
             _practice.Result(now, Math.Max((int)_hybridPause.Value, (window + 999) / 1000));
@@ -98,9 +98,9 @@ internal sealed partial class TunerForm
         // Let them settle before submitting guidance, then wait for actual completion.
         await Task.Delay(300);
         if (epoch != _guidanceEpoch || _closing || IsDisposed || _microphone is null) return;
-        bool finished = false;
-        if (NvdaReader.Available) finished = await NvdaReader.ReadAsync(text, Locale);
-        else if (!ScreenReaderDetector.IsActive() && _speech.Speak(text, Locale))
+        bool finished = _speech.Volume == 0;
+        if (!finished && NvdaReader.Available) finished = await NvdaReader.ReadAsync(text, Locale, _speech.Volume);
+        else if (!finished && !ScreenReaderDetector.IsActive() && _speech.Speak(text, Locale))
         {
             var deadline = DateTime.UtcNow.AddSeconds(120);
             while (_speech.IsSpeaking && DateTime.UtcNow < deadline && epoch == _guidanceEpoch && !_closing) await Task.Delay(100);

@@ -1,4 +1,11 @@
-# Stroik 1.30
+# Stroik 1.31
+
+- Pianino można stroić rosnąco albo od środka, kwintami lub własnym interwałem od 1 do 87 półtonów. Plan kwintowy przechodzi przez każdy półton, najpierw w lewo i potem w prawo. Zaczyna od G4 na 85 klawiszach i od A4 na 88.
+- Sprawdzanie współbrzmienia ma opcje wyłączenia, kwinty, oktawy, zestawu tercji wielkiej, kwarty, kwinty i oktawy oraz własnych nut wpisywanych po przecinku. Plan od środka domyślnie sprawdza kwinty.
+- Suwak „Głośność mowy, procent” w Ustawieniach ustawia komunikaty Stroika od 0 do 100%. Zero wycisza komunikaty i pozwala hybrydzie pominąć czekanie na syntezator.
+- Pakiet Windows zawiera Kalibrator 1.0.3.
+
+## Stroik 1.30
 
 - W widoku dla początkujących naciśnij **Tab**, aby wejść na wskazówki metody strojenia lub wybranego instrumentu. NVDA odczyta linię przy kursorze, a **strzałka w dół** przejdzie do kolejnej. **Insert+A** w układzie laptopa NVDA rozpoczyna odczyt ciągły.
 - Stroik zachowuje zaznaczony ręcznie fragment po powrocie do wskazówek. Pakiet Windows zawiera Kalibrator 1.0.3.
@@ -73,11 +80,19 @@ W wariancie słuchawkowym mikrofon działa równocześnie z kamertonem. **Odsłu
 
 Pole **Dwukrotne stuknięcie przechodzi do kolejnego dźwięku zgodnego z wybraną kolejnością** działa przy kamertonie i hybrydzie. W metodzie Kamerton pole samodzielnie włącza i wyłącza mikrofon; osobne przyciski mikrofonu są ukryte. Zapisany nasłuch rozpoczyna się także po ponownym otwarciu okna. Przy hybrydzie rozpocznij przyciskiem mikrofonu. Dwa oddzielne ataki w ustawionym czasie wybierają następny cel według planu i odtwarzają jego wzorzec. W samym kamertonie to gest akustyczny: dwa przypadkowe hałasy też mogą go wywołać. W hybrydzie głośnikowej po odczytaniu dobrego wyniku jest ciche okno na dwa stuknięcia. W hybrydzie słuchawkowej oba uderzenia muszą mieć właściwą wysokość. Po własnym tonie kamertonu nasłuch czeka na wybrzmienie. Przy automatycznych uderzeniach i tym polu odstęp wynosi co najmniej 6,5 sekundy, żeby pozostawić czas na gest. **Ctrl+N** pozostaje dostępną metodą ręczną.
 
-### Kwinty i oktawy
+### Kolejność strojenia pianina
 
-Wybierz dolną nutę, następnie w liście **Sprawdź współbrzmienie** wybierz **Kwinty** albo strzałką w dół **Oktawy**. Przykład: c razkreślne → g razkreślne albo c dwukreślne. Opcja **Wyłączone** przywraca zwykły pomiar. Kamerton gra wybraną parę jednocześnie w stroju równomiernym. Gdy górna nuta wykracza poza zakres 88 klawiszy, wybierz niższą nutę.
+- **Rosnąco od wybranego dźwięku** przechodzi w górę po półtonach. Domyślna nuta początkowa to A0.
+- **Kwintami na boki (od środka)** zaczyna od G4 dla 85 klawiszy (A0–A7) lub A4 dla 88 klawiszy (A0–C8). Najpierw schodzi o siedem półtonów, potem idzie siedem półtonów w prawo od środka, bez powtarzania pierwszej nuty. Kolejne bloki dochodzą do krańców klawiatury.
+- **Niestandardowa** stosuje ten sam kierunek, z własnym odstępem od 1 do 87 półtonów. Każdy półton między skrajnymi nutami wchodzi do planu.
 
-W pomiarze mikrofonowym domyślnie graj **osobno: dolny, wyciszenie, górny, wyciszenie**. Komunikat potwierdza zapamiętanie dolnego dźwięku. Pomyłka w kolejności nie jest oceniana jako poprawny interwał. Wynik podaje odchyłkę w centach od 700 lub 1200 centów i szacowane dudnienia idealnych harmonicznych: dla kwinty |2×górny − 3×dolny|, dla oktawy |górny − 2×dolny| Hz.
+Dla G4 pierwszy blok to G4, Fis4, F4, E4, Dis4, D4, Cis4, C4, a następnie Gis4, A4, Ais4, H4, C5, Cis5, D5. Dla A4 pierwszy blok sięga od D4 do E5. Plan prowadzi po nutach. Jeśli zmieniasz strój starego pianina, kieruj się [oceną technika i procedurą podnoszenia stroju](https://www.ptg.org/teacher-resources/caring-for-a-piano/pitch-raising).
+
+### Sprawdzanie współbrzmienia
+
+Wybierz w liście **Sprawdź współbrzmienie** opcję **Wyłączone**, kwintę, oktawę, zestaw **Tercja wielka, kwarta, kwinta i oktawa** lub **Niestandardowe**. Plan od środka domyślnie włącza kwinty. Dla własnego zestawu wpisz nuty z oktawami po przecinku, np. `c4,g4,a4`. Pierwsza nuta tworzy po kolei pary z pozostałymi, więc ten wpis ustawia C4–G4 i C4–A4. Kamerton gra obie nuty pary równocześnie.
+
+W pomiarze mikrofonowym domyślnie graj dolną nutę, pozwól jej ucichnąć i poczekaj na potwierdzenie. Potem zagraj górną i również ją wycisz. Po pomiarze zestaw przechodzi do kolejnej pary. Wynik podaje odchyłkę od stroju równomiernego w centach i, dla obsługiwanych interwałów, szacowane dudnienia idealnych harmonicznych.
 
 **Dźwięki razem — eksperymentalnie** analizuje około 1,4–1,5 sekundy sygnału; zagraj parę przez około 2 sekundy blisko wybranego celu (zakres poszukiwania ±60 centów). To pomiar dwóch składowych widma, bez gwarancji, że pochodzą z dwóch osobnych strun. Szczególnie przy oktawie harmoniczna dolnej nuty może udawać górną. Potwierdź wynik pomiarem osobnym. Program nie stwierdza na tej podstawie, że cały instrument na pewno nie dudni.
 
@@ -89,7 +104,7 @@ Kwinta równomiernie temperowana może prawidłowo dawać wolne dudnienia; piani
 
 **Widok dla początkujących** pokazuje wskazówki właściwe dla wybranego instrumentu. **Widok klasyczny** zachowuje zwięzły układ. Tab przechodzi do następnej kontrolki, Shift+Tab wraca do poprzedniej. Przy pianinie i w trybie chromatycznym oba widoki mają pełną listę dźwięków. Na liście **Ctrl+góra** cofa o oktawę, **Ctrl+dół** przechodzi o oktawę wyżej. **I** lub **S** wybiera kolejny dźwięk z krzyżykiem, a z **Shift** poprzedni. Przy instrumentach strunowych strzałki przechodzą po pustych strunach, a wybór oktawy jest ukryty.
 
-Pianino i tryb chromatyczny obejmują 88 dźwięków od A subkontra do c pięciokreślnego. Domyślnie wybrane jest **pianino i A subkontra** (A0). Przy wysokich i bardzo niskich dźwiękach wynik mikrofonu zależy szczególnie od sprzętu i harmonicznych; sprawdzono tony syntetyczne, nie każdy instrument.
+Pianino i tryb chromatyczny obejmują do 88 dźwięków od A subkontra do c pięciokreślnego. Plany od środka uwzględniają wybraną liczbę klawiszy. Domyślnie wybrane jest **pianino i A subkontra** (A0). Przy wysokich i bardzo niskich dźwiękach wynik mikrofonu zależy szczególnie od sprzętu i harmonicznych; sprawdzono tony syntetyczne, nie każdy instrument.
 
 ## Wybór instrumentu
 
@@ -118,6 +133,8 @@ Czułość jest opisana według warunków (cichy instrument, normalna, hałas w 
 
 **Ctrl+S** lub **Zapisz plik ustawień** w menu kontekstowym zapisuje profil JSON. **Ctrl+O** lub **Wczytaj plik ustawień** przywraca profil. Możesz utworzyć profile dla domu, kawiarni i instrumentu historycznego. Plik zawiera ustawienia, w tym metodę strojenia; nie zawiera nagrań. Zakładka **Ustawienia** zawiera wybór języka, ciemny motyw i przycisk ręcznego sprawdzenia aktualizacji. Zakładka **Stroik** zawiera pozostałe parametry strojenia oraz profile. Między zakładkami można przechodzić klawiaturą; kontrolki mają polskie i angielskie nazwy dostępności.
 
+W **Ustawieniach** suwak **Głośność mowy, procent** reguluje komunikaty Stroika od 0 do 100%. Przy 0% są wyciszone, a hybryda pomija oczekiwanie na ich odczyt. Nawigację głosową regulujesz w ustawieniach czytnika ekranu.
+
 
 ## Dwa uderzenia w 1.07
 
@@ -139,7 +156,7 @@ Aktualizator ponawia chwilowe błędy połączenia i pobieranie przerwane w trak
 
 **Sterowanie bez dotykania komputera.** W stroiku elektronicznym, po uzyskaniu wyniku „dobrze”, odczekaj aż komunikat się skończy. Dwa osobne uderzenia w tę samą strunę lub klawisz, rozpoznane jako ten sam dźwięk, wybierają następny cel. Czas pomiędzy nimi można ustawić zgodnie z opisem wersji 1.07 powyżej. **Ctrl+N** lub przycisk **Następny dźwięk** działa ręcznie. Rozpoznawanie zależy od mikrofonu, głośności i charakteru instrumentu; nie przestawiaj klucza stroikowego bez sprawdzenia wybranej nuty.
 
-**Kolejność pianina.** Do wyboru jest przechodzenie w górę od wybranej nuty albo naprzemienne bloki po pięć półtonów w prawo i w lewo od nuty początkowej. Wariant całotonowy przechodzi co dwa półtony i pomija połowę nut; trzeba je później nastroić osobno. Plan pomaga w nawigacji, ale nie gwarantuje bezpiecznego rozkładu naprężeń ani nie zastępuje [oceny technika i procedury podnoszenia stroju](https://www.ptg.org/teacher-resources/caring-for-a-piano/pitch-raising).
+**Kolejność pianina.** W wersji 1.04 dodano plany strojenia. Aktualne opcje opisuje sekcja [Kolejność strojenia pianina](#kolejność-strojenia-pianina).
 
 **Przewodnik po klawiaturze.** Przy pianinie opis wskazuje położenie białego lub czarnego klawisza względem grup dwóch i trzech czarnych klawiszy. Po włączeniu grafiki w zakładce **Ustawienia** wirtualna klawiatura oznacza wybrany klawisz kropką, a stroik elektroniczny pokazuje bieżącą odchyłkę na wskaźniku. Gdy aplikacja wykryje czytnik ekranu, grafika jest domyślnie wyłączona; wykrywanie nie jest niezawodne, więc ustawienie można zmienić ręcznie.
 

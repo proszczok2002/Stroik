@@ -1,41 +1,45 @@
 namespace Stroik;
 
-internal enum PianoOrder { Ascending, AlternateFiveSemitones, AlternateFiveWholeTones }
+internal enum PianoOrder { Ascending, CenteredFifths, Custom }
 
 internal static class TuningPlan
 {
-    internal static IReadOnlyList<int> Build(int anchor, PianoOrder order)
+    internal static int Center(int pianoKeys) => pianoKeys == 85 ? 67 : 69;
+    internal static int Highest(int pianoKeys) => NoteCatalog.LowestMidi + pianoKeys - 1;
+
+    internal static IReadOnlyList<int> Build(int anchor, PianoOrder order, int customInterval = 10, int pianoKeys = 88)
     {
-        if (anchor is < NoteCatalog.LowestMidi or > NoteCatalog.HighestMidi)
+        int highest = order == PianoOrder.Ascending ? NoteCatalog.HighestMidi : Highest(pianoKeys);
+        if (anchor < NoteCatalog.LowestMidi || anchor > highest)
             throw new ArgumentOutOfRangeException(nameof(anchor));
         if (order == PianoOrder.Ascending)
             return Enumerable.Range(anchor, NoteCatalog.HighestMidi - anchor + 1).ToArray();
 
-        int step = order == PianoOrder.AlternateFiveSemitones ? 1 :
-            order == PianoOrder.AlternateFiveWholeTones ? 2 :
-            throw new ArgumentOutOfRangeException(nameof(order));
-        var notes = new List<int> { anchor };
-        int maxOffset = Math.Max(NoteCatalog.HighestMidi - anchor, anchor - NoteCatalog.LowestMidi) / step + 1;
-        for (int first = 1; first <= maxOffset; first += 5)
+        int width = order switch
         {
-            for (int direction = 1; direction >= -1; direction -= 2)
-            {
-                for (int offset = first; offset < first + 5; offset++)
-                {
-                    int midi = anchor + direction * offset * step;
-                    if (midi is >= NoteCatalog.LowestMidi and <= NoteCatalog.HighestMidi) notes.Add(midi);
-                }
-            }
+            PianoOrder.CenteredFifths => 7,
+            PianoOrder.Custom when customInterval is >= 1 and <= 87 => customInterval,
+            _ => throw new ArgumentOutOfRangeException(nameof(order))
+        };
+        var notes = new List<int> { anchor };
+        int maxOffset = Math.Max(highest - anchor, anchor - NoteCatalog.LowestMidi);
+        for (int first = 1; first <= maxOffset; first += width)
+        {
+            for (int offset = first; offset < first + width && anchor - offset >= NoteCatalog.LowestMidi; offset++)
+                notes.Add(anchor - offset);
+            for (int offset = first; offset < first + width && anchor + offset <= highest; offset++)
+                notes.Add(anchor + offset);
         }
         return notes;
     }
 
     internal static int? Next(int anchor, int current, PianoOrder order, int highest = NoteCatalog.HighestMidi)
         => Move(anchor, current, order, 1, highest);
-    internal static int? Move(int anchor, int current, PianoOrder order, int direction, int highest = NoteCatalog.HighestMidi)
+    internal static int? Move(int anchor, int current, PianoOrder order, int direction, int highest = NoteCatalog.HighestMidi,
+        int customInterval = 10, int pianoKeys = 88)
     {
         if (direction is not (-1 or 1)) throw new ArgumentOutOfRangeException(nameof(direction));
-        IReadOnlyList<int> notes = Build(anchor, order);
+        IReadOnlyList<int> notes = Build(anchor, order, customInterval, pianoKeys);
         int index = -1;
         for (int i = 0; i < notes.Count; i++) if (notes[i] == current) { index = i; break; }
         if (index >= 0)

@@ -45,6 +45,17 @@ public final class CoreChecks {
     Model navigation = new Model();
     navigation.english = false;
     require(navigation.voiceInVisual && !navigation.keepScreenOn, "Speech and screen defaults");
+    require(navigation.speechVolume == 100, "Default speech volume");
+    for (int volume : new int[] {0, 40, 100}) {
+      navigation.speechVolume = volume;
+      navigation.validate();
+    }
+    for (int volume : new int[] {-1, 101}) {
+      navigation.speechVolume = volume;
+      try { navigation.validate(); throw new AssertionError("Invalid speech volume accepted"); }
+      catch (IllegalArgumentException expected) {}
+    }
+    navigation.speechVolume = 100;
     require(navigation.spokenNote(67).equals("g razkreślne"), "Concise next-note name");
     require(
         navigation.targetLabel(67).contains("pierwszym i drugim")
@@ -100,9 +111,52 @@ public final class CoreChecks {
     navigation.interval = 1;
     navigation.target = 101;
     require(navigation.next() == 101, "Fifth exceeds C8");
-    navigation.anchor = 100;
-    navigation.order = 1;
-    require(navigation.next() == 99, "Alternate plan must skip invalid upper pairs");
+    navigation.selectConsonance(4);
+    navigation.target = 108;
+    require(navigation.intervalPairs().equals(List.of(new Model.IntervalPair(104, 108),
+        new Model.IntervalPair(103, 108), new Model.IntervalPair(101, 108),
+        new Model.IntervalPair(96, 108))), "The consonance set must fit at the upper edge when ascending");
+    Model centered = new Model();
+    centered.selectOrder(1);
+    require(centered.target == 69 && centered.interval == 1, "88-key plan starts on A4 with fifths");
+    require(centered.orderNotes().subList(0, 15).equals(
+        List.of(69, 68, 67, 66, 65, 64, 63, 62, 70, 71, 72, 73, 74, 75, 76)),
+        "88-key plan must scan the lower fifth, then the upper fifth");
+    require(new TreeSet<>(centered.navigableNotes()).size() == 88, "88-key plan skipped a note");
+    centered.pianoKeys = 85;
+    centered.selectOrder(1);
+    require(centered.target == 67 && centered.orderNotes().subList(0, 16).equals(
+        List.of(67, 66, 65, 64, 63, 62, 61, 60, 68, 69, 70, 71, 72, 73, 74, 59)),
+        "85-key plan must begin at G4 and continue through the next band");
+    TreeSet<Integer> covered = new TreeSet<>(centered.navigableNotes());
+    require(covered.size() == 85 && covered.first() == 21 && covered.last() == 105,
+        "85-key plan must include A0 through A7 even with fifths enabled");
+    centered.target = 105;
+    require(centered.intervalPairs().equals(List.of(new Model.IntervalPair(98, 105))),
+        "A high fifth must remain in range by using the target as the upper note");
+    centered.selectConsonance(0);
+    centered.selectOrder(2);
+    centered.customOrderSemitones = 2;
+    require(centered.interval == 0 && centered.orderNotes().subList(0, 9).equals(
+        List.of(67, 66, 65, 68, 69, 64, 63, 70, 71)),
+        "Custom bands must contain semitones and preserve an explicit consonance setting");
+    centered.selectConsonance(4);
+    require(centered.intervalPairs().stream().mapToInt(Model.IntervalPair::semitones).boxed().toList()
+        .equals(List.of(4, 5, 7, 12)), "Consonance set must start with the major third");
+    centered.selectConsonance(5);
+    centered.customIntervalNotes = " G4, F#4, B♭4 ";
+    require(centered.intervalPairs().equals(
+        List.of(new Model.IntervalPair(66, 67), new Model.IntervalPair(67, 70))),
+        "Custom notes must use a fixed first note and normalize lower/upper order");
+    require(Model.parseIntervalNotes("C4,C4") == null && Model.parseIntervalNotes("C4,") == null,
+        "Custom consonance must reject duplicate notes and missing notes");
+    require(Arrays.equals(Model.parseIntervalNotes("cis4, es4, h4"), new int[] {61, 63, 71}),
+        "Custom consonance must accept Polish accidentals and H");
+    double[] majorThird = Dsp.compareSemitones(400, 500, 4);
+    require(Math.abs(majorThird[2] + 13.686) < .001 && majorThird[3] == 0,
+        "Major-third cents and beats must use a four-semitone interval and 5:4 ratio");
+    require(Double.isNaN(Dsp.compareSemitones(400, 500, 8)[3]),
+        "An arbitrary custom interval must omit a beat-rate estimate");
     require(
         Dsp.level(110) > Dsp.level(440) && Dsp.level(440) > Dsp.level(1760),
         "Bounded pitch-dependent gain");

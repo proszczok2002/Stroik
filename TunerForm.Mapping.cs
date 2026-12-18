@@ -13,7 +13,8 @@ internal sealed partial class TunerForm
     private readonly CheckBox _mapTap = new() { AutoSize = true, Checked = true };
     private readonly TrackBar _forkVolume = new() { Minimum = 0, Maximum = 100, Value = 100, TickStyle = TickStyle.None, SmallChange = 1, LargeChange = 10 };
     private readonly TrackBar _monitorVolume = new() { Minimum = 0, Maximum = 100, Value = 100, TickStyle = TickStyle.None, SmallChange = 1, LargeChange = 10 };
-    private readonly Label _forkVolumeLabel = MakeLabel(), _monitorVolumeLabel = MakeLabel();
+    private readonly TrackBar _speechVolume = new() { Minimum = 0, Maximum = 100, Value = 100, TickStyle = TickStyle.None, SmallChange = 1, LargeChange = 10 };
+    private readonly Label _forkVolumeLabel = MakeLabel(), _monitorVolumeLabel = MakeLabel(), _speechVolumeLabel = MakeLabel();
     private volatile int _monitorLevel = 100;
     private volatile InstrumentMap? _instrumentMap;
     private ForkCalibration? _forkCalibration;
@@ -67,10 +68,12 @@ internal sealed partial class TunerForm
             else { StopMapping(false); UpdateStrikeTimer(); AcceptButton = _activeMethod == TuningMethod.TuningFork ? _strike : _start; }
         };
 
-        foreach (Control item in new Control[] { _forkVolumeLabel, _forkVolume, _monitorVolumeLabel, _monitorVolume, _calibrationLoad, _calibrationClear }) Add(settings, item);
+        foreach (Control item in new Control[] { _forkVolumeLabel, _forkVolume, _monitorVolumeLabel, _monitorVolume,
+            _speechVolumeLabel, _speechVolume, _calibrationLoad, _calibrationClear }) Add(settings, item);
         AddCalibratorSettings(settings);
         _forkVolume.ValueChanged += (_, _) => { UpdateVolumeLabels(); Persist(); };
         _monitorVolume.ValueChanged += (_, _) => { _monitorLevel = _monitorVolume.Value; UpdateVolumeLabels(); Persist(); };
+        _speechVolume.ValueChanged += (_, _) => { _speech.Volume = _speechVolume.Value; Persist(); };
         _calibrationLoad.Click += (_, _) => OpenTuningFile(true);
         _calibrationClear.Click += (_, _) => { _forkCalibration = null; Persist(); Announce(T("Przywrócono fabryczną barwę kamertonu.", "Default fork calibration restored.")); };
     }
@@ -104,6 +107,7 @@ internal sealed partial class TunerForm
     {
         _forkVolumeLabel.Text = _forkVolume.AccessibleName = T("Głośność kamertonu, procent", "Fork volume, percent");
         _monitorVolumeLabel.Text = _monitorVolume.AccessibleName = T("Głośność odsłuchu mikrofonu, procent", "Microphone monitoring volume, percent");
+        _speechVolumeLabel.Text = _speechVolume.AccessibleName = T("Głośność mowy, procent", "Speech volume, percent");
     }
 
     private void LoadAudioPreferences(Preferences settings)
@@ -112,6 +116,7 @@ internal sealed partial class TunerForm
         _initializing = true;
         _forkVolume.Value = settings.ForkVolume;
         _monitorLevel = _monitorVolume.Value = settings.MonitorVolume;
+        _speechVolume.Value = settings.SpeechVolume;
         _instrumentMap = settings.InstrumentMap;
         _useMap = settings.UseInstrumentMap;
         _forkCalibration = settings.ForkCalibration;
@@ -194,7 +199,7 @@ internal sealed partial class TunerForm
     private async void MappingStatus(string text)
     {
         _mapStatus.Text = text;
-        if (_visualMode.Checked && !_voiceInVisual.Checked)
+        if (_speech.Volume == 0 || (_visualMode.Checked && !_voiceInVisual.Checked))
         {
             lock (_mapLock) _mapSpeaking = false;
             return;
@@ -208,7 +213,7 @@ internal sealed partial class TunerForm
         lock (_mapLock) { epoch = _mapEpoch; _mapSpeaking = true; }
         try
         {
-            if (NvdaReader.Available) await NvdaReader.ReadAsync(text, Locale);
+            if (NvdaReader.Available) await NvdaReader.ReadAsync(text, Locale, _speech.Volume);
             else if (_speech.Speak(text, Locale))
             {
                 var deadline = DateTime.UtcNow.AddSeconds(20);

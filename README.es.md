@@ -1,4 +1,11 @@
-# Stroik 1.30
+# Stroik 1.31
+
+- Puedes afinar el piano en orden ascendente o desde el centro por quintas o con un intervalo propio de 1 a 87 semitonos. El recorrido por quintas pasa por todos los semitonos, primero hacia la izquierda y después hacia la derecha. Empieza en G4 para 85 teclas y en A4 para 88 teclas.
+- La comprobación de consonancia puede desactivarse u ofrecer una quinta, una octava, una secuencia de tercera mayor, cuarta, quinta y octava, o notas propias separadas por comas. El recorrido desde el centro usa quintas de forma predeterminada.
+- El control Volumen de voz ajusta los avisos de Stroik de 0 a 100 %. Al 0 %, los avisos se silencian y el modo híbrido omite la espera del sintetizador.
+- El paquete de Windows incluye el calibrador 1.0.3.
+
+## Stroik 1.30
 
 - En la vista para principiantes, pulsa **Tab** para pasar a las indicaciones del método de afinación o del instrumento elegido. NVDA lee la línea donde está el cursor. Pulsa **flecha abajo** para leer la siguiente. **Insert+A** inicia la lectura continua con la distribución de teclado portátil de NVDA.
 - Stroik conserva el texto seleccionado manualmente al regresar a las indicaciones. El paquete de Windows incluye el calibrador 1.0.3.
@@ -79,12 +86,21 @@ Biblioteca LGPL: THIRD_PARTY_NOTICES.md.
 
 ## Instrumentos y medición
 
-Piano, guitarra, ukelele, violín, bajo y modo cromático. Rango de piano A0–C8;
-objetivo inicial sol4 según la numeración científica. Quinta y octava se forman
-hacia arriba: do4+sol4 o do4+do5 en esa numeración. La medición simultánea es
-experimental: un armónico puede simular una segunda nota. Compruebe también
-por separado. Las quintas temperadas pueden producir batimientos; el piano
-puede necesitar octavas estiradas.
+Hay modos para piano, guitarra, ukelele, violín, bajo y afinación cromática.
+El plan para piano puede ser ascendente o partir del centro hacia la izquierda
+y después hacia la derecha. Con 85 teclas empieza en sol4 y con 88 en la4.
+El orden por quintas abarca siete semitonos por lado y el personalizado admite
+un intervalo de 1 a 87 semitonos. Ambos incluyen los semitonos intermedios.
+
+La comprobación de consonancia puede desactivarse o usar una quinta, una octava,
+una serie de tercera mayor, cuarta, quinta y octava, o notas personalizadas.
+El plan desde el centro usa quintas por defecto. La entrada `c4,g4,a4` comprueba
+los pares do4–sol4 y do4–la4. La medición simultánea es experimental, pues un
+armónico puede simular otra nota. Compruebe también por separado. Las quintas
+temperadas pueden producir batimientos y el piano puede requerir octavas estiradas.
+
+En Ajustes puede regular el volumen de los avisos de Stroik del 0 al 100 %.
+Al 0 %, el modo híbrido omite la espera de la síntesis de voz.
 
 Los golpes demasiado débiles o fuertes falsean las lecturas. Toque uniformemente,
 evite la saturación y ajuste la sensibilidad. 440 Hz es el estándar; consulte

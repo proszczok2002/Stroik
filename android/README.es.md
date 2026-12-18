@@ -1,4 +1,6 @@
-# Stroik Android 1.12
+# Stroik Android 1.13
+
+## 1.12
 
 - Las acciones de accesibilidad y las flechas del teclado mueven el control una nota en cada dirección, siguiendo el orden de afinación seleccionado.
 
@@ -30,12 +32,26 @@ Diapasón: referencia manual o automática para afinar de oído. Electrónico: a
 
 ## Instrumentos y medición
 
-Piano, guitarra, ukelele, violín, bajo y modo cromático. Rango de piano A0–C8;
-objetivo inicial sol4 según la numeración científica. Quinta y octava se forman
-hacia arriba: do4+sol4 o do4+do5 en esa numeración. La medición simultánea es
-experimental: un armónico puede simular una segunda nota. Compruebe también
-por separado. Las quintas temperadas pueden producir batimientos; el piano
-puede necesitar octavas estiradas.
+Hay modos para piano, guitarra, ukelele, violín, bajo y afinación cromática.
+El plan para piano puede ser ascendente o partir del centro hacia la izquierda
+y después hacia la derecha. Con 85 teclas empieza en sol4 y con 88 en la4.
+El orden por quintas abarca siete semitonos por lado y el personalizado admite
+un intervalo de 1 a 87 semitonos. Ambos incluyen los semitonos intermedios.
+
+La comprobación de consonancia puede desactivarse o usar una quinta, una octava,
+una serie de tercera mayor, cuarta, quinta y octava, o notas personalizadas.
+El plan desde el centro usa quintas por defecto. La entrada `c4,g4,a4` comprueba
+los pares do4–sol4 y do4–la4. La medición simultánea es experimental, pues un
+armónico puede simular otra nota. Compruebe también por separado. Las quintas
+temperadas pueden producir batimientos y el piano puede requerir octavas estiradas.
+
+En Ajustes puede regular el volumen de los avisos de Stroik del 0 al 100 %.
+Al 0 %, el modo híbrido omite la espera de la síntesis de voz.
+
+En la pantalla del afinador, el doble toque con dos dedos de SandFly puede
+activar directamente el micrófono en los modos electrónico e híbrido si el gesto
+controla la reproducción multimedia. Android pide permiso para usar el micrófono
+la primera vez.
 
 Los golpes demasiado débiles o fuertes falsean las lecturas. Toque uniformemente,
 evite la saturación y ajuste la sensibilidad. 440 Hz es el estándar; consulte

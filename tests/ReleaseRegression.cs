@@ -37,21 +37,50 @@ internal static class ReleaseRegression
                 if (!actual.ToArray().SequenceEqual(single.ToArray())) throw new Exception("Off left the previous interval playing.");
             }
 
-            void CheckPair(int midi, Consonance kind, double reference)
+            Call(form, "ApplySettings", new Preferences { Method = TuningMethod.TuningFork, AutomaticUpdates = false });
+            Field<ComboBox>(form, "_pianoOrder").SelectedIndex = (int)PianoOrder.CenteredFifths;
+            if (Field<int>(form, "_targetMidi") != 69) throw new Exception("88-key piano should start at A4.");
+            CheckPitches(69, 76, 440);
+            Field<ComboBox>(form, "_pianoKeys").SelectedIndex = 1;
+            if (Field<int>(form, "_targetMidi") != 67 || Field<ComboBox>(form, "_target").Items.Count != 86)
+                throw new Exception("85-key piano should start at G4 and list only A0–A7.");
+            CheckPitches(67, 74, 440);
+            Call(form, "SelectTarget", 105);
+            CheckPitches(98, 105, 440);
+            Field<ComboBox>(form, "_consonance").SelectedIndex = 3;
+            CheckPitches(101, 105, 440);
+            Call(form, "Strike");
+            CheckPitches(100, 105, 440);
+            Call(form, "Strike");
+            CheckPitches(98, 105, 440);
+            Call(form, "Strike");
+            CheckPitches(93, 105, 440);
+
+            Field<ComboBox>(form, "_consonance").SelectedIndex = 4;
+            Field<TextBox>(form, "_customNotes").Text = "c4,g4,c5";
+            Call(form, "CommitCustomNotes");
+            CheckPitches(60, 67, 440);
+            Call(form, "Strike");
+            CheckPitches(60, 72, 440);
+
+            void CheckPair(int midi, Consonance kind, double reference) =>
+                CheckPitches(midi, midi + IntervalAnalysis.Semitones(kind), reference);
+
+            void CheckPitches(int lowerMidi, int upperMidi, double reference)
             {
                 var wave = (MemoryStream?)typeof(TuningFork).GetField("_wave", Hidden)!.GetValue(Field<TuningFork>(form, "_fork"));
                 if (wave is null) throw new Exception("Fork configuration was not played.");
                 var samples = new short[65536];
                 Buffer.BlockCopy(wave.ToArray(), 44, samples, 0, samples.Length * 2);
-                double lower = PitchDetector.NoteFromMidi(midi, reference).Frequency;
-                double upper = PitchDetector.NoteFromMidi(midi + IntervalAnalysis.Semitones(kind), reference).Frequency;
-                var measured = IntervalAnalysis.Together(samples, 44100, lower, kind);
+                double lower = PitchDetector.NoteFromMidi(lowerMidi, reference).Frequency;
+                double upper = PitchDetector.NoteFromMidi(upperMidi, reference).Frequency;
+                var measured = IntervalAnalysis.Together(samples, 44100, lower, upperMidi - lowerMidi);
                 if (measured is null || Math.Abs(measured.Value.Lower - lower) > 0.15 || Math.Abs(measured.Value.Upper - upper) > 0.15)
-                    throw new Exception($"Changing consonance/reference left stale audio: MIDI {midi}, {kind}, A={reference}; expected simultaneous {lower:F3} and {upper:F3} Hz.");
+                    throw new Exception($"Changing consonance/reference left stale audio: MIDI {lowerMidi}/{upperMidi}, A={reference}; expected simultaneous {lower:F3} and {upper:F3} Hz.");
             }
         }
         finally { Call(form, "ApplySettings", saved); }
-        Console.WriteLine("Changing fork consonance/reference immediately replaces actual PCM: OK");
+        Console.WriteLine("Fork consonance/reference, 85/88-key centers and preset/custom interval playback PCM: OK");
     }
 
     internal static void Navigation(TunerForm form)

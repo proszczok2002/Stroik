@@ -47,11 +47,16 @@ internal static class NvdaReader
     }
     internal static bool Available { get { try { return DefaultDesktop() && Api.Value?.Running() == 0; } catch { return false; } } }
     internal static bool IsSpeaking { get { try { return Available && Api.Value!.Speaking(out byte value) == 0 && value != 0; } catch { return false; } } }
-    internal static async Task<bool> ReadAsync(string text, string language = "pl")
+    internal static async Task<bool> ReadAsync(string text, string language = "pl", int volume = 100, bool waitForCompletion = true)
     {
+        volume = Math.Clamp(volume, 0, 100);
+        if (volume == 0) return true;
         if (!Available) return false;
-        string xml = "<speak><voice xml:lang=\"" + UiLanguages.Culture(language).Name + "\">" + System.Security.SecurityElement.Escape(text) + "</voice></speak>";
-        try { return await Task.Run(() => DefaultDesktop() && Api.Value!.Speak(xml, 0, 0, 0) == 0).WaitAsync(TimeSpan.FromSeconds(120)); }
+        string? message = System.Security.SecurityElement.Escape(text);
+        if (volume < 100) message = FormattableString.Invariant($"<prosody volume=\"{volume}%\">{message}</prosody>");
+        string xml = $"<speak><voice xml:lang=\"{UiLanguages.Culture(language).Name}\">{message}</voice></speak>";
+        byte asynchronous = waitForCompletion ? (byte)0 : (byte)1;
+        try { return await Task.Run(() => DefaultDesktop() && Api.Value!.Speak(xml, 0, 0, asynchronous) == 0).WaitAsync(TimeSpan.FromSeconds(120)); }
         catch { return false; }
     }
     // Do not send application text to NVDA on a lock/secure desktop.

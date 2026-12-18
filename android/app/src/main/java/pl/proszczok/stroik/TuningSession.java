@@ -81,8 +81,11 @@ final class TuningSession implements AudioEngine.Listener {
   }
 
   void configure(Model value) {
+    boolean muteSpeech =
+        value.speechVolume == 0 && (!utterance.isEmpty() || !pendingSpeech.isEmpty());
     model = value.copy();
     audio.configure(model);
+    if (muteSpeech) finishMutedSpeech();
   }
 
   boolean screenOff() {
@@ -94,9 +97,13 @@ final class TuningSession implements AudioEngine.Listener {
   }
 
   private void speak(String value, boolean isResult) {
+    if (model.speechVolume == 0) {
+      finishMutedSpeech();
+      return;
+    }
+    audio.holdForSpeech(isResult);
     pendingSpeech = value;
     pendingResultSpeech = isResult;
-    audio.holdForSpeech(isResult);
     if (!ready) {
       if (speechInitialized) { pendingSpeech = ""; audio.speechFinished(); }
       return;
@@ -105,11 +112,22 @@ final class TuningSession implements AudioEngine.Listener {
     speech.setSpeechRate((float) model.speechRate);
     utterance = "stroik-" + (++speechEpoch);
     String id = utterance;
-    if (speech.speak(value, TextToSpeech.QUEUE_FLUSH, null, id) == TextToSpeech.ERROR)
+    Bundle params = new Bundle();
+    params.putFloat(TextToSpeech.Engine.KEY_PARAM_VOLUME, model.speechVolume / 100f);
+    if (speech.speak(value, TextToSpeech.QUEUE_FLUSH, params, id) == TextToSpeech.ERROR)
       speechDone(id);
     // A dead TTS engine must not block the microphone indefinitely.
     main.postDelayed(() -> speechDone(id), 120000);
     pendingSpeech = "";
+  }
+
+  private void finishMutedSpeech() {
+    boolean speaking = !utterance.isEmpty();
+    utterance = "";
+    pendingSpeech = "";
+    speechEpoch++;
+    if (speaking) speech.stop();
+    audio.speechFinished();
   }
 
   private void speechDone(String id) {
@@ -133,7 +151,7 @@ final class TuningSession implements AudioEngine.Listener {
   }
 
   void captureStarted() {
-    if (!audio.mappingActive() && model.method >= 2 && model.beginner) {
+    if (!audio.mappingActive() && model.method >= 2 && model.beginner && model.speechVolume > 0) {
       int epoch = speechEpoch;
       main.postDelayed(() -> {
         if (serviceActive && audio.running() && epoch == speechEpoch)
@@ -161,6 +179,9 @@ final class TuningSession implements AudioEngine.Listener {
 
   public void playbackChanged() {
     media.refresh();
+    MainActivity activity = screen.get();
+    if (activity != null && activity.active && model.method == 0 && model.interval >= 4)
+      activity.updateGuide();
   }
 
   boolean playing() {

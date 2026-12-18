@@ -1,4 +1,13 @@
-# Stroik Android 1.12
+# Stroik Android 1.13
+
+## Tuning order, consonance and speech
+
+- **Ascending** moves up one semitone at a time. **Fifths outward from the center** starts on G4 for 85 keys or A4 for 88 keys. After the starting note, Stroik moves through all seven semitones to the left, then all seven to the right. Subsequent blocks continue to the ends of the keyboard. **Custom outward from the center** lets you enter an interval of 1–87 semitones.
+- **Check consonance** offers Off, a fifth, an octave, a set of major third, fourth, fifth and octave, or custom notes. Centered tuning defaults to fifths. Select **Custom**, then **Edit consonance notes**, and enter notes with octave numbers separated by commas. The entry `c4,g4,a4` checks C4–G4 and C4–A4 in that order.
+- In **Settings**, **Speech volume, percent** adjusts Stroik’s announcements from 0 to 100%. At 0%, hybrid mode skips the wait for speech. Your screen reader’s settings control its navigation speech.
+- In electronic or hybrid mode on the **Tuner** screen, use SandFly’s two-finger double tap when that gesture is assigned to media play/pause. The gesture can start the microphone as soon as the screen opens. Android prompts for microphone access on first use.
+
+## Stroik Android 1.12
 
 - The note slider moves one note at a time in either direction with accessibility actions or the arrow keys. It follows the selected tuning order.
 

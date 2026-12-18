@@ -68,7 +68,7 @@ foreach (int expectedNatural in new[] {71, 69, 67, 65, 64, 62, 60})
 if (NoteCatalog.NextNatural(61, 1) != 62 || NoteCatalog.NextNatural(61, -1) != 60 ||
     NoteCatalog.NextNatural(108, 1) != 108 || NoteCatalog.NextNatural(21, -1) != 21)
     throw new Exception("Błędne granice lub przejście z czarnego klawisza.");
-if (TuningPlan.Next(100, 101, PianoOrder.AlternateFiveSemitones, 101) != 99 ||
+if (TuningPlan.Next(100, 94, PianoOrder.CenteredFifths, 101) != 93 ||
     TuningPlan.Next(100, 101, PianoOrder.Ascending, 101) is not null)
     throw new Exception("Plan współbrzmień nie pomija niedostępnych par lub nie kończy zakresu rosnącego.");
 
@@ -282,7 +282,8 @@ try
 {
     var original = new Preferences { Method = TuningMethod.Electronic, ConcertA = 435,
         TargetMidi = 69, Instrument = InstrumentKind.Ukulele, UkuleleTuning = UkuleleTuning.SwappedAG,
-        PianoOrder = PianoOrder.AlternateFiveSemitones, PlanAnchorMidi = 67,
+        PianoOrder = PianoOrder.Custom, PlanAnchorMidi = 67, PianoKeys = 85, CustomPianoInterval = 9,
+        CustomConsonanceNotes = "c4,g4,a4", CenteredConsonanceConfigured = true, SpeechVolume = 37,
         DoubleStrikeAdvance = false, DoubleStrikeWindowMilliseconds = 1900,
         MicrophoneCorrectionCents = 12.5M, VisualMode = false, VoiceInVisualMode = false,
         View = TunerView.Classic, DarkTheme = true, AutoStrike = true,
@@ -295,7 +296,9 @@ try
         throw new Exception("Nowe ustawienia nie zostały zapisane w profilu.");
     if (loaded.Method != original.Method || loaded.ConcertA != 435 ||
         loaded.View != original.View || loaded.Instrument != InstrumentKind.Ukulele ||
-        loaded.UkuleleTuning != UkuleleTuning.SwappedAG || loaded.PianoOrder != PianoOrder.AlternateFiveSemitones ||
+        loaded.UkuleleTuning != UkuleleTuning.SwappedAG || loaded.PianoOrder != PianoOrder.Custom ||
+        loaded.PianoKeys != 85 || loaded.CustomPianoInterval != 9 || loaded.CustomConsonanceNotes != "c4,g4,a4" ||
+        !loaded.CenteredConsonanceConfigured || loaded.SpeechVolume != 37 ||
         loaded.PlanAnchorMidi != 67 || loaded.DoubleStrikeAdvance || loaded.DoubleStrikeWindowMilliseconds != 1900 ||
         loaded.MicrophoneCorrectionCents != 12.5M ||
         loaded.VisualMode != false || loaded.VoiceInVisualMode || !loaded.DarkTheme || !loaded.AutoStrike)
@@ -339,12 +342,25 @@ if (!InstrumentCatalog.Strings(InstrumentKind.Ukulele, UkuleleTuning.SwappedAG)
         .Select(s => s.Midi).SequenceEqual(new[] { 69, 60, 64, 67 }) ||
     InstrumentCatalog.NearestOpenString(InstrumentKind.Ukulele, 392, 440, UkuleleTuning.SwappedAG) != 67)
     throw new Exception("Zamiana G/A w ukulele ma błędne położenie lub wysokość.");
-int[] radial = TuningPlan.Build(67, PianoOrder.AlternateFiveSemitones).Take(11).ToArray();
-if (!radial.SequenceEqual(new[] { 67, 68, 69, 70, 71, 72, 66, 65, 64, 63, 62 }) ||
-    TuningPlan.Next(67, 72, PianoOrder.AlternateFiveSemitones) != 66 ||
-    !TuningPlan.Build(67, PianoOrder.AlternateFiveWholeTones).Take(6)
-        .SequenceEqual(new[] { 67, 69, 71, 73, 75, 77 }))
-    throw new Exception("Plan strojenia nie przechodzi po pięciu dźwiękach na każdą stronę.");
+foreach (int keys in new[] { 85, 88 })
+{
+    int center = TuningPlan.Center(keys);
+    var radial = TuningPlan.Build(center, PianoOrder.CenteredFifths, pianoKeys: keys);
+    int[] first = [.. Enumerable.Range(center - 7, 8).Reverse(), .. Enumerable.Range(center + 1, 7)];
+    if (center != (keys == 85 ? 67 : 69) || !radial.Take(15).SequenceEqual(first) ||
+        !radial.Order().SequenceEqual(Enumerable.Range(21, keys)) ||
+        TuningPlan.Move(center, center + 1, PianoOrder.CenteredFifths, -1, pianoKeys: keys) != center - 7)
+        throw new Exception("Plan kwintowy ma błędny środek, kierunek, zakres albo nawigację wstecz.");
+}
+if (!TuningPlan.Build(67, PianoOrder.Custom, 2).Take(9).SequenceEqual(new[] { 67, 66, 65, 68, 69, 64, 63, 70, 71 }) ||
+    !TuningPlan.Build(104, PianoOrder.Ascending, pianoKeys: 85).SequenceEqual(Enumerable.Range(104, 5)))
+    throw new Exception("Plan własny lub rosnący ma błędną kolejność.");
+if (Preferences.Parse("{\"PianoOrder\":1,\"Consonance\":3}").Consonance != Consonance.Fifth ||
+    !IntervalAnalysis.TryParseNotes("c4, fis4, bb4", out int[] entered) ||
+    !entered.SequenceEqual(new[] { 60, 66, 70 }) || IntervalAnalysis.TryParseNotes("c4,c4", out _) ||
+    !double.IsNaN(IntervalAnalysis.Compare(440, 466.164, 1).Beats) ||
+    Math.Abs(IntervalAnalysis.Compare(400, 500, 4).Beats) > 0.001)
+    throw new Exception("Błędna migracja, zapis nut lub pomiar własnego interwału.");
 if (!KeyboardGuide.Describe(67, false).Contains("między pierwszym a drugim czarnym", StringComparison.Ordinal) ||
     !KeyboardGuide.Describe(67, true).Contains("between the first and second black", StringComparison.Ordinal))
     throw new Exception("Opis położenia G na klawiaturze jest błędny.");

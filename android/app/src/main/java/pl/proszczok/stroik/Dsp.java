@@ -228,11 +228,22 @@ public final class Dsp {
   }
 
   public static double[] compare(double lower, double upper, int interval) {
+    return compareSemitones(lower, upper, interval == 2 ? 12 : 7);
+  }
+
+  static double[] compareSemitones(double lower, double upper, int semitones) {
     return new double[] {
       lower,
       upper,
-      1200 * Math.log(upper / lower) / Math.log(2) - (interval == 2 ? 1200 : 700),
-      interval == 2 ? Math.abs(upper - 2 * lower) : Math.abs(2 * upper - 3 * lower)
+      1200 * Math.log(upper / lower) / Math.log(2) - 100 * semitones,
+      switch (semitones) {
+        case 3 -> Math.abs(5 * upper - 6 * lower);
+        case 4 -> Math.abs(4 * upper - 5 * lower);
+        case 5 -> Math.abs(3 * upper - 4 * lower);
+        case 7 -> Math.abs(2 * upper - 3 * lower);
+        case 12 -> Math.abs(upper - 2 * lower);
+        default -> Double.NaN;
+      }
     };
   }
 
@@ -283,6 +294,11 @@ public final class Dsp {
 
   // Targeted FFT for two expected spectral components. Not proof of two independent strings.
   public static double[] together(short[] samples, int rate, double lower, int interval) {
+    int semitones = interval == 2 ? 12 : 7;
+    return togetherNotes(samples, rate, lower, lower * Math.pow(2, semitones / 12.0), semitones);
+  }
+
+  static double[] togetherNotes(short[] samples, int rate, double lower, double upper, int semitones) {
     int n = samples.length;
     if (n < 32768 || (n & (n - 1)) != 0) return null;
     double[] r = new double[n], im = new double[n];
@@ -318,9 +334,8 @@ public final class Dsp {
         }
       }
     }
-    double a = peak(r, im, rate, lower),
-        b = peak(r, im, rate, lower * Math.pow(2, (interval == 2 ? 12 : 7) / 12.0));
-    return a > 0 && b > 0 ? compare(a, b, interval) : null;
+    double a = peak(r, im, rate, lower), b = peak(r, im, rate, upper);
+    return a > 0 && b > a ? compareSemitones(a, b, semitones) : null;
   }
 
   private static double peak(double[] r, double[] im, int rate, double expected) {
