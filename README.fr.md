@@ -1,4 +1,10 @@
-# Stroik 1.31
+# Stroik 1.32
+
+- Stroik intègre un nouvel étalonnage d’usine du diapason couvrant les 88 notes de A0 à C8. Le volume et les harmoniques sont réglés pour chaque note. Les étalonnages personnalisés restent prioritaires.
+- Lorsqu’une note forte ou une paire de notes dépasse la plage du signal, Stroik baisse le niveau de l’ensemble. L’équilibre des notes et de leurs harmoniques est préservé sans écrêtage des crêtes.
+- Le paquet Windows comprend l’étalonneur 1.0.4 avec le même étalonnage d’usine et la même protection contre l’écrêtage.
+
+## Stroik 1.31
 
 - L’accordage du piano peut suivre l’ordre ascendant ou partir du centre par quintes ou avec un intervalle personnalisé de 1 à 87 demi-tons. Le parcours par quintes passe par tous les demi-tons, d’abord vers la gauche, puis vers la droite. Il commence à G4 pour 85 touches et à A4 pour 88 touches.
 - Le contrôle de la consonance propose la désactivation, la quinte, l’octave, une suite de tierce majeure, quarte, quinte et octave, ou des notes séparées par des virgules. Le réglage par défaut depuis le centre est la quinte.

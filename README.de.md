@@ -1,4 +1,10 @@
-# Stroik 1.31
+# Stroik 1.32
+
+- Stroik enthält eine neue Werkskalibrierung der Stimmgabel für alle 88 Töne von A0 bis C8. Lautstärke und Obertöne sind für jeden Ton eingestellt. Eigene Kalibrierungen haben weiterhin Vorrang.
+- Überschreitet ein lauter Ton oder ein Tonpaar den verfügbaren Signalbereich, senkt Stroik den Pegel des gesamten Signals. Das Verhältnis der Töne und ihrer Obertöne bleibt erhalten.
+- Das Windows-Paket enthält Kalibrator 1.0.4 mit derselben Werkskalibrierung und demselben Übersteuerungsschutz.
+
+## Stroik 1.31
 
 - Beim Klavier lässt sich aufsteigend oder von der Mitte aus in Quinten oder mit einem eigenen Intervall von 1 bis 87 Halbtönen stimmen. Die Quintenfolge erfasst alle Halbtöne, zuerst nach links und dann nach rechts. Sie beginnt bei 85 Tasten auf G4 und bei 88 Tasten auf A4.
 - Für die Prüfung des Zusammenklangs stehen Aus, Quinte, Oktave, die Folge aus großer Terz, Quarte, Quinte und Oktave sowie eigene, durch Kommas getrennte Noten zur Wahl. Beim Stimmen von der Mitte sind Quinten voreingestellt.

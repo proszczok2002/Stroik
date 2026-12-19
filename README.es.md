@@ -1,4 +1,10 @@
-# Stroik 1.31
+# Stroik 1.32
+
+- Stroik incluye una nueva calibración de fábrica del diapasón para las 88 notas de A0 a C8. El volumen y los armónicos se ajustan por nota. Las calibraciones personalizadas siguen teniendo prioridad.
+- Si una nota fuerte o un par de notas supera el rango de la señal, Stroik reduce el nivel de toda la señal. Se mantiene el equilibrio entre las notas y sus armónicos sin recortar los picos.
+- El paquete de Windows incluye el calibrador 1.0.4 con la misma calibración de fábrica y protección contra el recorte.
+
+## Stroik 1.31
 
 - Puedes afinar el piano en orden ascendente o desde el centro por quintas o con un intervalo propio de 1 a 87 semitonos. El recorrido por quintas pasa por todos los semitonos, primero hacia la izquierda y después hacia la derecha. Empieza en G4 para 85 teclas y en A4 para 88 teclas.
 - La comprobación de consonancia puede desactivarse u ofrecer una quinta, una octava, una secuencia de tercera mayor, cuarta, quinta y octava, o notas propias separadas por comas. El recorrido desde el centro usa quintas de forma predeterminada.

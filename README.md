@@ -1,4 +1,10 @@
-# Stroik 1.31
+# Stroik 1.32
+
+- Stroik ma nową fabryczną kalibrację kamertonu dla wszystkich 88 nut od A subkontra do c pięciokreślnego. Głośność i harmoniczne są dobierane dla poszczególnych nut. Własne kalibracje nadal mają pierwszeństwo.
+- Gdy głośny dźwięk lub para dźwięków przekracza zakres próbek, Stroik ścisza cały sygnał. Zachowuje proporcje harmonicznych i obu dźwięków bez obcinania szczytów.
+- Pakiet Windows zawiera Kalibrator 1.0.4 z tą samą kalibracją fabryczną i ochroną przed przesterowaniem.
+
+## Stroik 1.31
 
 - Pianino można stroić rosnąco albo od środka, kwintami lub własnym interwałem od 1 do 87 półtonów. Plan kwintowy przechodzi przez każdy półton, najpierw w lewo i potem w prawo. Zaczyna od G4 na 85 klawiszach i od A4 na 88.
 - Sprawdzanie współbrzmienia ma opcje wyłączenia, kwinty, oktawy, zestawu tercji wielkiej, kwarty, kwinty i oktawy oraz własnych nut wpisywanych po przecinku. Plan od środka domyślnie sprawdza kwinty.

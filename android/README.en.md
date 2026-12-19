@@ -1,4 +1,7 @@
-# Stroik Android 1.13
+# Stroik Android 1.14
+
+- Stroik has a new factory tuning-fork calibration for all 88 notes from A0 to C8. The volume and harmonics are set per note. Custom calibrations still take precedence.
+- When a loud note or pair exceeds the sample range, Stroik turns down the entire signal. This preserves the balance of the notes and their harmonics without clipping the peaks.
 
 ## Tuning order, consonance and speech
 

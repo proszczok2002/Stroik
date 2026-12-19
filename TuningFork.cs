@@ -80,6 +80,7 @@ internal sealed class TuningFork : IDisposable
         if (upper is double high && (!double.IsFinite(high) || high is < 20 or > 10000))
             throw new ArgumentOutOfRangeException(nameof(upper));
         const int rate = 44100, seconds = 3, count = rate * seconds;
+        const double maximumPeak = 0.999;
         var stream = new MemoryStream(44 + count * 2);
         using (var writer = new BinaryWriter(stream, Encoding.ASCII, true))
         {
@@ -97,6 +98,8 @@ internal sealed class TuningFork : IDisposable
             writer.Write(count * 2);
             ForkTone lower = lowerTone ?? ForkTone.Default, higher = upperTone ?? ForkTone.Default;
             double lowerLevel = Level(frequency) * lower.Volume / 100, upperLevel = upper is double hz ? Level(hz) * higher.Volume / 100 : 0;
+            var samples = new double[count];
+            double peak = maximumPeak;
             for (int i = 0; i < count; i++)
             {
                 double time = (double)i / rate;
@@ -105,8 +108,12 @@ internal sealed class TuningFork : IDisposable
                 double sample = lowerLevel * Oscillator(frequency, time, lower.Harmonics, lower.UpperPartials ?? 100);
                 if (upper is double second) sample = (sample + upperLevel * Oscillator(second, time, higher.Harmonics, higher.UpperPartials ?? 100)) / 1.55;
                 sample *= envelope * volume / 100;
-                writer.Write((short)Math.Round(Math.Clamp(sample, -1, 1) * short.MaxValue));
+                samples[i] = sample;
+                peak = Math.Max(peak, Math.Abs(sample));
             }
+            // One gain for the whole strike preserves the waveform if the peak is too high.
+            double gain = maximumPeak / peak;
+            foreach (double sample in samples) writer.Write((short)Math.Round(sample * gain * short.MaxValue));
         }
         stream.Position = 0;
         return stream;

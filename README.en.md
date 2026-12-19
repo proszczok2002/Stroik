@@ -1,4 +1,10 @@
-# Stroik 1.31
+# Stroik 1.32
+
+- Stroik has a new factory tuning-fork calibration for all 88 notes from A0 to C8. The volume and harmonics are set per note. Custom calibrations still take precedence.
+- When a loud note or pair exceeds the sample range, Stroik turns down the entire signal. This preserves the balance of the notes and their harmonics without clipping the peaks.
+- The Windows package includes Calibrator 1.0.4 with the same factory calibration and clipping protection.
+
+## Stroik 1.31
 
 - Piano tuning can proceed upward or outward from the center in fifths or a custom interval of 1 to 87 semitones. The fifths plan visits every semitone, moving left first and then right. It starts at G4 on 85-key pianos and A4 on 88-key pianos.
 - Consonance checking offers Off, fifth, octave, a set of major third, fourth, fifth and octave, and custom comma-separated notes. The centered plan defaults to fifths.

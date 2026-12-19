@@ -1,313 +1,442 @@
 {
-    "format":  "stroik-fork-calibration",
-    "version":  2,
-    "notes":  {
-                  "108":  {
-                              "harmonics":  100,
-                              "volume":  41
-                          },
-                  "107":  {
-                              "harmonics":  100,
-                              "volume":  46
-                          },
-                  "106":  {
-                              "harmonics":  100,
-                              "volume":  40
-                          },
-                  "105":  {
-                              "harmonics":  100,
-                              "volume":  45
-                          },
-                  "104":  {
-                              "harmonics":  100,
-                              "volume":  43
-                          },
-                  "103":  {
-                              "harmonics":  100,
-                              "volume":  58
-                          },
-                  "102":  {
-                              "harmonics":  100,
-                              "volume":  73
-                          },
-                  "101":  {
-                              "harmonics":  100,
-                              "volume":  58
-                          },
-                  "100":  {
-                              "harmonics":  100,
-                              "volume":  60
-                          },
-                  "99":  {
-                             "harmonics":  100,
-                             "volume":  63
-                         },
-                  "98":  {
-                             "harmonics":  100,
-                             "volume":  66
-                         },
-                  "97":  {
-                             "harmonics":  100,
-                             "volume":  68
-                         },
-                  "96":  {
-                             "harmonics":  100,
-                             "volume":  65
-                         },
-                  "95":  {
-                             "harmonics":  100,
-                             "volume":  66
-                         },
-                  "94":  {
-                             "harmonics":  100,
-                             "volume":  71
-                         },
-                  "93":  {
-                             "harmonics":  100,
-                             "volume":  69
-                         },
-                  "88":  {
-                             "harmonics":  100,
-                             "volume":  106
-                         },
-                  "87":  {
-                             "harmonics":  100,
-                             "volume":  52
-                         },
-                  "85":  {
-                             "harmonics":  100,
-                             "volume":  30
-                         },
-                  "92":  {
-                             "harmonics":  100,
-                             "volume":  77
-                         },
-                  "86":  {
-                             "harmonics":  100,
-                             "volume":  53
-                         },
-                  "84":  {
-                             "harmonics":  100,
-                             "volume":  33
-                         },
-                  "83":  {
-                             "harmonics":  100,
-                             "volume":  30
-                         },
-                  "82":  {
-                             "harmonics":  100,
-                             "volume":  30
-                         },
-                  "81":  {
-                             "harmonics":  100,
-                             "volume":  49
-                         },
-                  "80":  {
-                             "harmonics":  100,
-                             "volume":  52
-                         },
-                  "79":  {
-                             "harmonics":  100,
-                             "volume":  51
-                         },
-                  "78":  {
-                             "harmonics":  89,
-                             "volume":  40
-                         },
-                  "76":  {
-                             "harmonics":  100,
-                             "volume":  72
-                         },
-                  "75":  {
-                             "harmonics":  100,
-                             "volume":  86
-                         },
-                  "77":  {
-                             "harmonics":  100,
-                             "volume":  64
-                         },
-                  "64":  {
-                             "harmonics":  100,
-                             "volume":  104
-                         },
-                  "63":  {
-                             "harmonics":  100,
-                             "volume":  104
-                         },
-                  "62":  {
-                             "harmonics":  102,
-                             "volume":  104
-                         },
-                  "61":  {
-                             "harmonics":  104,
-                             "volume":  113
-                         },
-                  "60":  {
-                             "harmonics":  104,
-                             "volume":  101
-                         },
-                  "59":  {
-                             "harmonics":  101,
-                             "volume":  102
-                         },
-                  "58":  {
-                             "harmonics":  106,
-                             "volume":  110
-                         },
-                  "57":  {
-                             "harmonics":  111,
-                             "volume":  118
-                         },
-                  "56":  {
-                             "harmonics":  108,
-                             "volume":  115
-                         },
-                  "55":  {
-                             "harmonics":  112,
-                             "volume":  123
-                         },
-                  "54":  {
-                             "harmonics":  132,
-                             "volume":  119
-                         },
-                  "53":  {
-                             "harmonics":  138,
-                             "volume":  120
-                         },
-                  "52":  {
-                             "harmonics":  149,
-                             "volume":  132
-                         },
-                  "51":  {
-                             "harmonics":  133,
-                             "volume":  118
-                         },
-                  "50":  {
-                             "harmonics":  137,
-                             "volume":  125
-                         },
-                  "49":  {
-                             "harmonics":  133,
-                             "volume":  114
-                         },
-                  "48":  {
-                             "harmonics":  137,
-                             "volume":  120
-                         },
-                  "21":  {
-                             "harmonics":  200,
-                             "volume":  150,
-                             "upperPartials":  50
-                         },
-                  "22":  {
-                             "harmonics":  199,
-                             "volume":  137,
-                             "upperPartials":  50
-                         },
-                  "23":  {
-                             "harmonics":  200,
-                             "volume":  134,
-                             "upperPartials":  50
-                         },
-                  "24":  {
-                             "harmonics":  139,
-                             "volume":  139,
-                             "upperPartials":  50
-                         },
-                  "25":  {
-                             "harmonics":  137,
-                             "volume":  137,
-                             "upperPartials":  50
-                         },
-                  "26":  {
-                             "harmonics":  160,
-                             "volume":  150,
-                             "upperPartials":  50
-                         },
-                  "27":  {
-                             "harmonics":  122,
-                             "volume":  150,
-                             "upperPartials":  50
-                         },
-                  "28":  {
-                             "harmonics":  101,
-                             "volume":  148,
-                             "upperPartials":  50
-                         },
-                  "29":  {
-                             "harmonics":  100,
-                             "volume":  150,
-                             "upperPartials":  50
-                         },
-                  "31":  {
-                             "harmonics":  68,
-                             "volume":  150,
-                             "upperPartials":  50
-                         },
-                  "32":  {
-                             "harmonics":  65,
-                             "volume":  145,
-                             "upperPartials":  50
-                         },
-                  "33":  {
-                             "harmonics":  65,
-                             "volume":  150,
-                             "upperPartials":  50
-                         },
-                  "30":  {
-                             "harmonics":  104,
-                             "volume":  121,
-                             "upperPartials":  50
-                         },
-                  "34":  {
-                             "harmonics":  41,
-                             "volume":  150,
-                             "upperPartials":  50
-                         },
-                  "37":  {
-                             "harmonics":  35,
-                             "volume":  147,
-                             "upperPartials":  50
-                         },
-                  "36":  {
-                             "harmonics":  87,
-                             "volume":  100,
-                             "upperPartials":  50
-                         },
-                  "38":  {
-                             "harmonics":  44,
-                             "volume":  150,
-                             "upperPartials":  50
-                         },
-                  "39":  {
-                             "harmonics":  40,
-                             "volume":  150,
-                             "upperPartials":  50
-                         },
-                  "40":  {
-                             "harmonics":  29,
-                             "volume":  150,
-                             "upperPartials":  50
-                         },
-                  "41":  {
-                             "harmonics":  47,
-                             "volume":  150,
-                             "upperPartials":  50
-                         },
-                  "42":  {
-                             "harmonics":  31,
-                             "volume":  150,
-                             "upperPartials":  50
-                         },
-                  "43":  {
-                             "harmonics":  43,
-                             "volume":  150,
-                             "upperPartials":  50
-                         },
-                  "44":  {
-                             "harmonics":  37,
-                             "volume":  150,
-                             "upperPartials":  50
-                         }
-              }
+  "format": "stroik-fork-calibration",
+  "version": 2,
+  "notes": {
+    "21": {
+      "harmonics": 200,
+      "volume": 150,
+      "upperPartials": 100
+    },
+    "22": {
+      "harmonics": 200,
+      "volume": 150,
+      "upperPartials": 100
+    },
+    "23": {
+      "harmonics": 200,
+      "volume": 150,
+      "upperPartials": 100
+    },
+    "24": {
+      "harmonics": 200,
+      "volume": 150,
+      "upperPartials": 100
+    },
+    "25": {
+      "harmonics": 200,
+      "volume": 150,
+      "upperPartials": 100
+    },
+    "26": {
+      "harmonics": 200,
+      "volume": 150,
+      "upperPartials": 100
+    },
+    "27": {
+      "harmonics": 200,
+      "volume": 150,
+      "upperPartials": 89
+    },
+    "28": {
+      "harmonics": 200,
+      "volume": 150,
+      "upperPartials": 52
+    },
+    "29": {
+      "harmonics": 200,
+      "volume": 150,
+      "upperPartials": 50
+    },
+    "30": {
+      "harmonics": 200,
+      "volume": 121,
+      "upperPartials": 50
+    },
+    "31": {
+      "harmonics": 200,
+      "volume": 150,
+      "upperPartials": 39
+    },
+    "32": {
+      "harmonics": 200,
+      "volume": 150,
+      "upperPartials": 17
+    },
+    "33": {
+      "harmonics": 200,
+      "volume": 150,
+      "upperPartials": 11
+    },
+    "34": {
+      "harmonics": 200,
+      "volume": 146,
+      "upperPartials": 0
+    },
+    "35": {
+      "harmonics": 200,
+      "volume": 122,
+      "upperPartials": 1
+    },
+    "36": {
+      "harmonics": 200,
+      "volume": 111,
+      "upperPartials": 0
+    },
+    "37": {
+      "harmonics": 97,
+      "volume": 147,
+      "upperPartials": 0
+    },
+    "38": {
+      "harmonics": 200,
+      "volume": 146,
+      "upperPartials": 1
+    },
+    "39": {
+      "harmonics": 191,
+      "volume": 150,
+      "upperPartials": 0
+    },
+    "40": {
+      "harmonics": 118,
+      "volume": 150,
+      "upperPartials": 1
+    },
+    "41": {
+      "harmonics": 108,
+      "volume": 150,
+      "upperPartials": 2
+    },
+    "42": {
+      "harmonics": 135,
+      "volume": 122,
+      "upperPartials": 1
+    },
+    "43": {
+      "harmonics": 124,
+      "volume": 150,
+      "upperPartials": 1
+    },
+    "44": {
+      "harmonics": 139,
+      "volume": 125,
+      "upperPartials": 0
+    },
+    "45": {
+      "harmonics": 152,
+      "volume": 149,
+      "upperPartials": 100
+    },
+    "46": {
+      "harmonics": 142,
+      "volume": 140,
+      "upperPartials": 83
+    },
+    "47": {
+      "harmonics": 135,
+      "volume": 128,
+      "upperPartials": 92
+    },
+    "48": {
+      "harmonics": 142,
+      "volume": 101,
+      "upperPartials": 100
+    },
+    "49": {
+      "harmonics": 133,
+      "volume": 114
+    },
+    "50": {
+      "harmonics": 138,
+      "volume": 131,
+      "upperPartials": 100
+    },
+    "51": {
+      "harmonics": 135,
+      "volume": 120,
+      "upperPartials": 100
+    },
+    "52": {
+      "harmonics": 149,
+      "volume": 132
+    },
+    "53": {
+      "harmonics": 142,
+      "volume": 129,
+      "upperPartials": 100
+    },
+    "54": {
+      "harmonics": 131,
+      "volume": 129,
+      "upperPartials": 100
+    },
+    "55": {
+      "harmonics": 117,
+      "volume": 139,
+      "upperPartials": 100
+    },
+    "56": {
+      "harmonics": 110,
+      "volume": 135,
+      "upperPartials": 100
+    },
+    "57": {
+      "harmonics": 110,
+      "volume": 140,
+      "upperPartials": 100
+    },
+    "58": {
+      "harmonics": 111,
+      "volume": 118,
+      "upperPartials": 100
+    },
+    "59": {
+      "harmonics": 109,
+      "volume": 102,
+      "upperPartials": 100
+    },
+    "60": {
+      "harmonics": 112,
+      "volume": 101,
+      "upperPartials": 100
+    },
+    "61": {
+      "harmonics": 111,
+      "volume": 103,
+      "upperPartials": 100
+    },
+    "62": {
+      "harmonics": 106,
+      "volume": 107,
+      "upperPartials": 100
+    },
+    "63": {
+      "harmonics": 106,
+      "volume": 104,
+      "upperPartials": 100
+    },
+    "64": {
+      "harmonics": 104,
+      "volume": 107,
+      "upperPartials": 100
+    },
+    "65": {
+      "harmonics": 108,
+      "volume": 104,
+      "upperPartials": 100
+    },
+    "66": {
+      "harmonics": 109,
+      "volume": 108,
+      "upperPartials": 100
+    },
+    "67": {
+      "harmonics": 116,
+      "volume": 82,
+      "upperPartials": 100
+    },
+    "68": {
+      "harmonics": 110,
+      "volume": 88,
+      "upperPartials": 100
+    },
+    "69": {
+      "harmonics": 113,
+      "volume": 85,
+      "upperPartials": 100
+    },
+    "70": {
+      "harmonics": 108,
+      "volume": 100,
+      "upperPartials": 100
+    },
+    "71": {
+      "harmonics": 107,
+      "volume": 98,
+      "upperPartials": 100
+    },
+    "72": {
+      "harmonics": 107,
+      "volume": 92,
+      "upperPartials": 100
+    },
+    "73": {
+      "harmonics": 103,
+      "volume": 104,
+      "upperPartials": 100
+    },
+    "74": {
+      "harmonics": 105,
+      "volume": 98,
+      "upperPartials": 100
+    },
+    "75": {
+      "harmonics": 106,
+      "volume": 69,
+      "upperPartials": 100
+    },
+    "76": {
+      "harmonics": 106,
+      "volume": 74,
+      "upperPartials": 100
+    },
+    "77": {
+      "harmonics": 109,
+      "volume": 70,
+      "upperPartials": 100
+    },
+    "78": {
+      "harmonics": 102,
+      "volume": 53,
+      "upperPartials": 100
+    },
+    "79": {
+      "harmonics": 106,
+      "volume": 50,
+      "upperPartials": 100
+    },
+    "80": {
+      "harmonics": 105,
+      "volume": 38,
+      "upperPartials": 100
+    },
+    "81": {
+      "harmonics": 100,
+      "volume": 45,
+      "upperPartials": 100
+    },
+    "82": {
+      "harmonics": 103,
+      "volume": 44,
+      "upperPartials": 100
+    },
+    "83": {
+      "harmonics": 100,
+      "volume": 29,
+      "upperPartials": 100
+    },
+    "84": {
+      "harmonics": 100,
+      "volume": 46,
+      "upperPartials": 100
+    },
+    "85": {
+      "harmonics": 100,
+      "volume": 35,
+      "upperPartials": 100
+    },
+    "86": {
+      "harmonics": 100,
+      "volume": 54,
+      "upperPartials": 100
+    },
+    "87": {
+      "harmonics": 100,
+      "volume": 49,
+      "upperPartials": 100
+    },
+    "88": {
+      "harmonics": 100,
+      "volume": 108,
+      "upperPartials": 100
+    },
+    "89": {
+      "harmonics": 100,
+      "volume": 97,
+      "upperPartials": 100
+    },
+    "90": {
+      "harmonics": 100,
+      "volume": 88,
+      "upperPartials": 100
+    },
+    "91": {
+      "harmonics": 100,
+      "volume": 86,
+      "upperPartials": 100
+    },
+    "92": {
+      "harmonics": 100,
+      "volume": 81,
+      "upperPartials": 100
+    },
+    "93": {
+      "harmonics": 100,
+      "volume": 72,
+      "upperPartials": 100
+    },
+    "94": {
+      "harmonics": 100,
+      "volume": 71
+    },
+    "95": {
+      "harmonics": 100,
+      "volume": 64,
+      "upperPartials": 100
+    },
+    "96": {
+      "harmonics": 100,
+      "volume": 65
+    },
+    "97": {
+      "harmonics": 100,
+      "volume": 43,
+      "upperPartials": 100
+    },
+    "98": {
+      "harmonics": 100,
+      "volume": 61,
+      "upperPartials": 100
+    },
+    "99": {
+      "harmonics": 100,
+      "volume": 50,
+      "upperPartials": 100
+    },
+    "100": {
+      "harmonics": 100,
+      "volume": 73,
+      "upperPartials": 100
+    },
+    "101": {
+      "harmonics": 101,
+      "volume": 65,
+      "upperPartials": 100
+    },
+    "102": {
+      "harmonics": 100,
+      "volume": 71,
+      "upperPartials": 100
+    },
+    "103": {
+      "harmonics": 100,
+      "volume": 77,
+      "upperPartials": 100
+    },
+    "104": {
+      "harmonics": 100,
+      "volume": 31,
+      "upperPartials": 100
+    },
+    "105": {
+      "harmonics": 100,
+      "volume": 33,
+      "upperPartials": 100
+    },
+    "106": {
+      "harmonics": 101,
+      "volume": 35,
+      "upperPartials": 100
+    },
+    "107": {
+      "harmonics": 100,
+      "volume": 35,
+      "upperPartials": 100
+    },
+    "108": {
+      "harmonics": 100,
+      "volume": 26,
+      "upperPartials": 100
+    }
+  }
 }

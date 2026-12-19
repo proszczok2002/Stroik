@@ -17,8 +17,8 @@ public final class DeviceTests extends Instrumentation {
   private UiAutomation automation;
   private int assertions;
   private String scenario = "";
-  private int expectedCode = 113;
-  private String expectedName = "1.13";
+  private int expectedCode = 114;
+  private String expectedName = "1.14";
   private final AtomicInteger focused = new AtomicInteger(), clicked = new AtomicInteger();
 
   @Override
@@ -26,8 +26,8 @@ public final class DeviceTests extends Instrumentation {
     super.onCreate(args);
     scenario = args == null ? "" : args.getString("scenario", "");
     if (args != null) {
-      expectedCode = args.getInt("expectedCode", 113);
-      expectedName = args.getString("expectedName", "1.13");
+      expectedCode = args.getInt("expectedCode", 114);
+      expectedName = args.getString("expectedName", "1.14");
     }
     start();
   }

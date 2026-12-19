@@ -1,5 +1,17 @@
 # Android changelog / Historia zmian Android
 
+## 1.14 / 114
+
+PL
+
+- Stroik ma nową fabryczną kalibrację kamertonu dla wszystkich 88 nut od A subkontra do c pięciokreślnego. Głośność i harmoniczne są dobierane dla poszczególnych nut. Własne kalibracje nadal mają pierwszeństwo.
+- Gdy głośny dźwięk lub para dźwięków przekracza zakres próbek, Stroik ścisza cały sygnał. Zachowuje proporcje harmonicznych i obu dźwięków bez obcinania szczytów.
+
+EN
+
+- Stroik has a new factory tuning-fork calibration for all 88 notes from A0 to C8. The volume and harmonics are set per note. Custom calibrations still take precedence.
+- When a loud note or pair exceeds the sample range, Stroik turns down the entire signal. This preserves the balance of the notes and their harmonics without clipping the peaks.
+
 ## 1.13 / 113
 
 PL

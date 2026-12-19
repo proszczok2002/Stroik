@@ -1,4 +1,7 @@
-# Stroik Android 1.13
+# Stroik Android 1.14
+
+- Stroik ma nową fabryczną kalibrację kamertonu dla wszystkich 88 nut od A subkontra do c pięciokreślnego. Głośność i harmoniczne są dobierane dla poszczególnych nut. Własne kalibracje nadal mają pierwszeństwo.
+- Gdy głośny dźwięk lub para dźwięków przekracza zakres próbek, Stroik ścisza cały sygnał. Zachowuje proporcje harmonicznych i obu dźwięków bez obcinania szczytów.
 
 ## Kolejność strojenia, współbrzmienie i mowa
 

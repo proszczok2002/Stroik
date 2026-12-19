@@ -1,55 +1,49 @@
-# Stroik 1.31
+# Stroik 1.32
 
 ## Polski
 
-Stroik 1.31 dla Windows
+Stroik 1.32 dla Windows
 
-- Pianino można stroić rosnąco albo od środka, kwintami lub własnym interwałem od 1 do 87 półtonów. Plan kwintowy przechodzi przez każdy półton, najpierw w lewo i potem w prawo. Zaczyna od G4 na 85 klawiszach i od A4 na 88.
-- Sprawdzanie współbrzmienia ma opcje wyłączenia, kwinty, oktawy, zestawu tercji wielkiej, kwarty, kwinty i oktawy oraz własnych nut wpisywanych po przecinku. Plan od środka domyślnie sprawdza kwinty.
-- Suwak „Głośność mowy, procent” w Ustawieniach ustawia komunikaty Stroika od 0 do 100%. Zero wycisza komunikaty i pozwala hybrydzie pominąć czekanie na syntezator.
-- Pakiet Windows zawiera Kalibrator 1.0.3.
+- Stroik ma nową fabryczną kalibrację kamertonu dla wszystkich 88 nut od A subkontra do c pięciokreślnego. Głośność i harmoniczne są dobierane dla poszczególnych nut. Własne kalibracje nadal mają pierwszeństwo.
+- Gdy głośny dźwięk lub para dźwięków przekracza zakres próbek, Stroik ścisza cały sygnał. Zachowuje proporcje harmonicznych i obu dźwięków bez obcinania szczytów.
+- Pakiet Windows zawiera Kalibrator 1.0.4 z tą samą kalibracją fabryczną i ochroną przed przesterowaniem.
 
 ## English
 
-Stroik 1.31 for Windows
+Stroik 1.32 for Windows
 
-- Piano tuning can proceed upward or outward from the center in fifths or a custom interval of 1 to 87 semitones. The fifths plan visits every semitone, moving left first and then right. It starts at G4 on 85-key pianos and A4 on 88-key pianos.
-- Consonance checking offers Off, fifth, octave, a set of major third, fourth, fifth and octave, and custom comma-separated notes. The centered plan defaults to fifths.
-- The Speech volume slider in Settings controls Stroik announcements from 0 to 100%. At zero, announcements are muted and hybrid mode skips waiting for speech.
-- The Windows package includes Calibrator 1.0.3.
+- Stroik has a new factory tuning-fork calibration for all 88 notes from A0 to C8. The volume and harmonics are set per note. Custom calibrations still take precedence.
+- When a loud note or pair exceeds the sample range, Stroik turns down the entire signal. This preserves the balance of the notes and their harmonics without clipping the peaks.
+- The Windows package includes Calibrator 1.0.4 with the same factory calibration and clipping protection.
 
 ## Deutsch
 
-Stroik 1.31 für Windows
+Stroik 1.32 für Windows
 
-- Beim Klavier lässt sich aufsteigend oder von der Mitte aus in Quinten oder mit einem eigenen Intervall von 1 bis 87 Halbtönen stimmen. Die Quintenfolge erfasst alle Halbtöne, zuerst nach links und dann nach rechts. Sie beginnt bei 85 Tasten auf G4 und bei 88 Tasten auf A4.
-- Für die Prüfung des Zusammenklangs stehen Aus, Quinte, Oktave, die Folge aus großer Terz, Quarte, Quinte und Oktave sowie eigene, durch Kommas getrennte Noten zur Wahl. Beim Stimmen von der Mitte sind Quinten voreingestellt.
-- Der Regler für die Sprachlautstärke in den Einstellungen steuert Stroiks Ansagen von 0 bis 100 %. Bei 0 % bleiben sie stumm und der Hybridmodus wartet nicht auf die Sprachausgabe.
-- Das Windows-Paket enthält Kalibrator 1.0.3.
+- Stroik enthält eine neue Werkskalibrierung der Stimmgabel für alle 88 Töne von A0 bis C8. Lautstärke und Obertöne sind für jeden Ton eingestellt. Eigene Kalibrierungen haben weiterhin Vorrang.
+- Überschreitet ein lauter Ton oder ein Tonpaar den verfügbaren Signalbereich, senkt Stroik den Pegel des gesamten Signals. Das Verhältnis der Töne und ihrer Obertöne bleibt erhalten.
+- Das Windows-Paket enthält Kalibrator 1.0.4 mit derselben Werkskalibrierung und demselben Übersteuerungsschutz.
 
 ## Русский
 
-Stroik 1.31 для Windows
+Stroik 1.32 для Windows
 
-- Фортепиано можно настраивать по возрастанию или от центра квинтами либо с собственным интервалом от 1 до 87 полутонов. При настройке квинтами перебираются все полутоны, сначала слева, затем справа. Начальная нота для 85 клавиш — G4, для 88 клавиш — A4.
-- Проверку созвучия можно выключить или выбрать квинту, октаву, набор из большой терции, кварты, квинты и октавы либо свои ноты через запятую. При настройке от центра по умолчанию проверяются квинты.
-- Регулятор громкости речи в настройках меняет громкость сообщений Stroik от 0 до 100 %. При 0 % сообщения отключены, и гибридный режим пропускает ожидание синтезатора.
-- В пакет для Windows входит калибратор 1.0.3.
+- Добавлена новая заводская калибровка камертона для всех 88 нот от A0 до C8. Громкость и гармоники задаются отдельно для каждой ноты. Пользовательская калибровка сохраняет приоритет.
+- Когда громкая нота или пара нот выходит за диапазон отсчётов, Stroik уменьшает уровень всего сигнала. Соотношение громкости нот и их гармоник сохраняется без срезания пиков.
+- В пакет для Windows входит калибратор 1.0.4 с той же заводской калибровкой и защитой от перегрузки.
 
 ## Français
 
-Stroik 1.31 pour Windows
+Stroik 1.32 pour Windows
 
-- L’accordage du piano peut suivre l’ordre ascendant ou partir du centre par quintes ou avec un intervalle personnalisé de 1 à 87 demi-tons. Le parcours par quintes passe par tous les demi-tons, d’abord vers la gauche, puis vers la droite. Il commence à G4 pour 85 touches et à A4 pour 88 touches.
-- Le contrôle de la consonance propose la désactivation, la quinte, l’octave, une suite de tierce majeure, quarte, quinte et octave, ou des notes séparées par des virgules. Le réglage par défaut depuis le centre est la quinte.
-- Le curseur Volume de la parole règle les annonces de Stroik de 0 à 100 %. À 0 %, elles sont muettes et le mode hybride passe à la suite sans attendre la synthèse vocale.
-- Le paquet Windows inclut l’étalonneur 1.0.3.
+- Stroik intègre un nouvel étalonnage d’usine du diapason couvrant les 88 notes de A0 à C8. Le volume et les harmoniques sont réglés pour chaque note. Les étalonnages personnalisés restent prioritaires.
+- Lorsqu’une note forte ou une paire de notes dépasse la plage du signal, Stroik baisse le niveau de l’ensemble. L’équilibre des notes et de leurs harmoniques est préservé sans écrêtage des crêtes.
+- Le paquet Windows comprend l’étalonneur 1.0.4 avec le même étalonnage d’usine et la même protection contre l’écrêtage.
 
 ## Español
 
-Stroik 1.31 para Windows
+Stroik 1.32 para Windows
 
-- Puedes afinar el piano en orden ascendente o desde el centro por quintas o con un intervalo propio de 1 a 87 semitonos. El recorrido por quintas pasa por todos los semitonos, primero hacia la izquierda y después hacia la derecha. Empieza en G4 para 85 teclas y en A4 para 88 teclas.
-- La comprobación de consonancia puede desactivarse u ofrecer una quinta, una octava, una secuencia de tercera mayor, cuarta, quinta y octava, o notas propias separadas por comas. El recorrido desde el centro usa quintas de forma predeterminada.
-- El control Volumen de voz ajusta los avisos de Stroik de 0 a 100 %. Al 0 %, los avisos se silencian y el modo híbrido omite la espera del sintetizador.
-- El paquete de Windows incluye el calibrador 1.0.3.
+- Stroik incluye una nueva calibración de fábrica del diapasón para las 88 notas de A0 a C8. El volumen y los armónicos se ajustan por nota. Las calibraciones personalizadas siguen teniendo prioridad.
+- Si una nota fuerte o un par de notas supera el rango de la señal, Stroik reduce el nivel de toda la señal. Se mantiene el equilibrio entre las notas y sus armónicos sin recortar los picos.
+- El paquete de Windows incluye el calibrador 1.0.4 con la misma calibración de fábrica y protección contra el recorte.

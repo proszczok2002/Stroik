@@ -19,6 +19,18 @@ public final class CoreChecks {
     short[] audible = Dsp.fork(55,0,44100,0,100,100,100,100);
     short[] silent = Dsp.fork(55,0,44100,200,100,100,100,0);
     require(Dsp.rms(audible,audible.length) > .05 && Dsp.rms(silent,silent.length) == 0, "Fork volume failed to mute playback");
+    double lowest = Model.hz(21, 440), fifthAboveLowest = Model.hz(28, 440);
+    short[] referencePair = Dsp.fork(lowest, fifthAboveLowest, 44100, 200, 150, 200, 150, 50, 100, 52);
+    short[] loudPair = Dsp.fork(lowest, fifthAboveLowest, 44100, 200, 150, 200, 150, 100, 100, 52);
+    int referencePeak = 0, loudPeak = 0;
+    for (int i = 0; i < loudPair.length; i++) {
+      referencePeak = Math.max(referencePeak, Math.abs((int) referencePair[i]));
+      loudPeak = Math.max(loudPeak, Math.abs((int) loudPair[i]));
+    }
+    require(loudPeak < 32760 && referencePeak > loudPeak / 2, "Loud bass pair must have headroom");
+    for (int i = 0; i < loudPair.length; i++)
+      require(Math.abs(loudPair[i] * (double) referencePeak / loudPeak - referencePair[i]) < 2,
+          "Bass pair waveform changed while its peak was reduced");
     for (String language : Translations.CODES) {
       Model translated = new Model();
       translated.language = language;

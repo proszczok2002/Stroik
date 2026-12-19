@@ -260,7 +260,10 @@ public final class Dsp {
   static short[] fork(double lower, double upper, int rate, int lowerHarmonics,
       int lowerVolume, int upperHarmonics, int upperVolume, int volume,
       int lowerPartials, int upperPartials) {
+    final double maximumPeak = 0.999;
     short[] samples = new short[rate * 3];
+    double[] waveform = new double[samples.length];
+    double peak = maximumPeak;
     double lowerLevel = level(lower) * lowerVolume / 100, upperLevel = upper > 0 ? level(upper) * upperVolume / 100 : 0;
     for (int i = 0; i < samples.length; i++) {
       double t = i / (double) rate,
@@ -268,8 +271,12 @@ public final class Dsp {
           v = lowerLevel * oscillator(lower, t, lowerHarmonics, lowerPartials);
       if (upper > 0) v = (v + upperLevel * oscillator(upper, t, upperHarmonics, upperPartials)) / 1.55;
       v *= env * volume / 100;
-      samples[i] = (short) Math.round(Math.max(-1, Math.min(1, v)) * 32767);
+      waveform[i] = v;
+      peak = Math.max(peak, Math.abs(v));
     }
+    // Keep the relative levels and harmonics intact when the strike needs headroom.
+    double gain = maximumPeak / peak;
+    for (int i = 0; i < samples.length; i++) samples[i] = (short) Math.round(waveform[i] * gain * 32767);
     return samples;
   }
 

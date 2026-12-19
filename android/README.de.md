@@ -1,4 +1,7 @@
-# Stroik Android 1.13
+# Stroik Android 1.14
+
+- Stroik enthält eine neue Werkskalibrierung der Stimmgabel für alle 88 Töne von A0 bis C8. Lautstärke und Obertöne sind für jeden Ton eingestellt. Eigene Kalibrierungen haben weiterhin Vorrang.
+- Überschreitet ein lauter Ton oder ein Tonpaar den verfügbaren Signalbereich, senkt Stroik den Pegel des gesamten Signals. Das Verhältnis der Töne und ihrer Obertöne bleibt erhalten.
 
 ## 1.12
 

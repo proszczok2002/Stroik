@@ -158,9 +158,11 @@ internal static class CurrentReleaseChecks
             for (int i = 24000; i < 24500; i++) capture[i] = (short)(i % 2 == 0 ? 8000 : -8000);
             if (!impulseNavigator.ObserveImpulses(capture, 48000, .008, at.AddSeconds(4), 1200))
                 throw new Exception("Two genuine impulsive taps did not advance the fork.");
-            if (ForkCalibration.Effective(null, 21) != new ForkTone(200, 150, 50)
-                || ForkCalibration.Effective(null, 89) != ForkTone.Default
-                || ForkCalibration.Effective(new() { Notes = new() { [21] = new ForkTone(80, 95) } }, 21) != new ForkTone(80, 95, 50))
+            if (ForkCalibration.Effective(null, 21) != new ForkTone(200, 150, 100)
+                || ForkCalibration.Effective(null, 33) != new ForkTone(200, 150, 11)
+                || ForkCalibration.Effective(null, 49) != new ForkTone(133, 114)
+                || ForkCalibration.Effective(null, 89) != new ForkTone(100, 97, 100)
+                || ForkCalibration.Effective(new() { Notes = new() { [21] = new ForkTone(80, 95) } }, 21) != new ForkTone(80, 95, 100))
                 throw new Exception("Factory calibration or legacy override");
             Call(form, "ApplySettings", new Preferences { AutomaticUpdates = false });
             var defaults = (Preferences)Call(form, "ReadSettings")!;
@@ -181,10 +183,13 @@ internal static class CurrentReleaseChecks
             foreach(int midi in Enumerable.Range(21,88))
             foreach(int span in new[]{0,7,12}) {
                 if(midi+span>108)continue;
-                using var wave=TuningFork.BuildWave(PitchDetector.NoteFromMidi(midi,440).Frequency,span==0?null:PitchDetector.NoteFromMidi(midi+span,440).Frequency, ForkCalibration.Effective(null,midi), ForkCalibration.Effective(null,midi+span));
+                ForkTone lower = ForkCalibration.Effective(null, midi), upper = ForkCalibration.Effective(null, midi + span);
+                using var wave = TuningFork.BuildWave(PitchDetector.NoteFromMidi(midi, 440).Frequency,
+                    span == 0 ? null : PitchDetector.NoteFromMidi(midi + span, 440).Frequency, lower, upper);
                 byte[] data=wave.ToArray();int peak=0;
                 for(int i=44;i<data.Length;i+=2)peak=Math.Max(peak,Math.Abs((int)BitConverter.ToInt16(data,i)));
-                if(peak>=32760 || peak<500)throw new Exception("Fork clipping/silence: "+midi+"/"+span+" peak="+peak);
+                int minimumPeak = 5 * Math.Min(100, Math.Max(lower.Volume, upper.Volume));
+                if(peak>=32760 || peak<minimumPeak)throw new Exception("Fork clipping/silence: "+midi+"/"+span+" peak="+peak);
             }
             foreach(int midi in new[]{21,22,32,33,34,35}) {
                 double frequency=PitchDetector.NoteFromMidi(midi,440).Frequency;

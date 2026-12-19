@@ -1,4 +1,7 @@
-# Stroik Android 1.13
+# Stroik Android 1.14
+
+- Stroik intègre un nouvel étalonnage d’usine du diapason couvrant les 88 notes de A0 à C8. Le volume et les harmoniques sont réglés pour chaque note. Les étalonnages personnalisés restent prioritaires.
+- Lorsqu’une note forte ou une paire de notes dépasse la plage du signal, Stroik baisse le niveau de l’ensemble. L’équilibre des notes et de leurs harmoniques est préservé sans écrêtage des crêtes.
 
 ## 1.12
 

@@ -1,4 +1,7 @@
-# Stroik Android 1.13
+# Stroik Android 1.14
+
+- Stroik incluye una nueva calibración de fábrica del diapasón para las 88 notas de A0 a C8. El volumen y los armónicos se ajustan por nota. Las calibraciones personalizadas siguen teniendo prioridad.
+- Si una nota fuerte o un par de notas supera el rango de la señal, Stroik reduce el nivel de toda la señal. Se mantiene el equilibrio entre las notas y sus armónicos sin recortar los picos.
 
 ## 1.12
 
