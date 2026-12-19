@@ -1,7 +1,7 @@
 {
-    "schema":  1,
-    "version":  "1.0.3",
-    "releaseTag":  "v1.0.29",
-    "sha256":  "ab5f756cdb972268981fff654fb7c4b72a81470f28117b01e3f7ea21fb0408c8",
-    "size":  51736215
+  "schema": 1,
+  "version": "1.0.4",
+  "releaseTag": "v1.0.32",
+  "sha256": "6d2a77a22e71df42b0bd026cb6cfef040c9ed599dede31fa133b9501725d923b",
+  "size": 51737298
 }
